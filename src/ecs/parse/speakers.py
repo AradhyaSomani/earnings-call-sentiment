@@ -1,6 +1,7 @@
 """Split transcript text into speaker turns, find the start of Q&A, and assign roles."""
 
 import re
+from collections import Counter
 from dataclasses import dataclass
 
 # "Moderator:", "Salil Parekh:", "Mr. A. B. Rao – CFO:", "Ankur Rudra, JP Morgan:"
@@ -9,7 +10,7 @@ _WORD = r"(?:[A-Z][\w.'’&-]*|&|of|and|the|\([A-Z][^)]*\))"
 LABEL = re.compile(
     rf"^(?P<label>{_TITLE}{_WORD}(?:[ ,–-]+{_WORD}){{0,9}})\s*:(?:\s+(?P<rest>.*))?$"
 )
-_MODERATOR = re.compile(r"^(moderator|operator)\b", re.I)
+_MODERATOR = re.compile(r"\b(moderator|operator)\b|^host$", re.I)
 _ANONYMOUS_ANALYST = {"participant", "analyst", "unidentified analyst", "unidentified participant"}
 _NOT_SPEAKERS = {"note", "disclaimer", "date", "subject", "sub", "ref", "time", "management"}
 
@@ -21,8 +22,12 @@ _QA_PROMPT = re.compile(
     r"|\b(now|will) (begin|start|open|move to|proceed (to|with)) (with )?the (q ?& ?a|question)",
     re.I,
 )
-_QA_HEADING = re.compile(r"^questions? (&|and) answers?( session)?\s*:?$", re.I)
-_BULLET = re.compile(r"^\s*[−•▪]\s*")
+_QA_HEADING = re.compile(r"^(questions? (&|and) answers?|q ?& ?a)( session)?\s*:?$", re.I)
+_BULLET = re.compile(r"^\s*[−•▪-]\s*")
+# A broker that hosts the call introduces it, and is neither management nor an analyst asking.
+_BROKER = re.compile(
+    r"\b(securities|broking|brokers?|research|equities|stock|capital markets|lilladher)\b", re.I
+)
 _CLOSING = re.compile(r"\bconclude|\bdisconnect\b", re.I)
 _ANALYST_LIST = re.compile(
     r"^\W*(analysts?|(conference call|external) participants)\b", re.I | re.M
@@ -89,12 +94,39 @@ def _label_standalone_names(text: str) -> str:
     return "\n".join(lines[heads[-1] : first] + body)
 
 
+def _openers(text: str) -> set[str]:
+    """Labels that can start the call: the moderator's or, when a call has no moderator
+    label, any person who speaks at least twice."""
+    labels = [m["label"] for ln in text.splitlines() if (m := LABEL.match(ln.strip()))]
+    moderators = {label for label in labels if _MODERATOR.search(label)}
+    people = {label for label, n in Counter(labels).items() if n > 1 and " " in label}
+    return moderators or people
+
+
+def _label_name_and_firm(text: str) -> str:
+    """Add the colon to 'Asha Rao – Moderator' lines (Airtel), which stand alone on a line."""
+    lines = [ln.strip() for ln in text.splitlines()]
+    if not any(re.search(r"\s[–-]\s*(moderator|operator)$", ln, re.I) for ln in lines):
+        return text
+    names = Counter(
+        ln for ln in lines if re.search(r"\S\s+[–-]\s+\S", ln) and LABEL.match(f"{ln}:")
+    )
+    # The participant list has each line once, so only repeated lines are speaker labels.
+    speakers = {ln for ln, n in names.items() if n > 1 or _MODERATOR.search(ln)}
+    first = next(i for i, ln in enumerate(lines) if ln in speakers and _MODERATOR.search(ln))
+    # Speakers heard once are caught by their name when they are on the participant list.
+    listed = {_key(ln) for ln in lines[:first] if LABEL.match(f"{ln}:")}
+    speakers |= {ln for ln in names if _key(ln) in listed}
+    return "\n".join(lines[:first] + [f"{ln}:" if ln in speakers else ln for ln in lines[first:]])
+
+
 def _split(text: str) -> tuple[str, list[Turn], int | None]:
     """Return the cover (everything before the first moderator label), the turns, and the
     index of the first turn under a printed "Question and answer" heading, if there is one."""
     qa_heading = None
     cover: list[str] = []
     turns: list[Turn] = []
+    openers = _openers(text)
     for line in map(str.strip, text.splitlines()):
         if turns and _QA_HEADING.match(line):
             qa_heading = len(turns)
@@ -105,7 +137,9 @@ def _split(text: str) -> tuple[str, list[Turn], int | None]:
             if label.lower() == "disclaimer" and turns and _CLOSING.search(turns[-1].text):
                 break
             label = None
-        if not turns and not (label and _MODERATOR.match(label)):
+        # "MODERATOR: MR. X - BROKER" on the cover names the host; it is not a turn.
+        on_cover = label and (match["rest"] or "").isupper()
+        if not turns and (not label or on_cover or label not in openers):
             cover.append(line)
         elif label:
             turns.append(Turn(len(turns) + 1, label, "unknown", match["rest"] or ""))
@@ -114,34 +148,49 @@ def _split(text: str) -> tuple[str, list[Turn], int | None]:
     return "\n".join(cover), turns, qa_heading
 
 
+def _normalise_layout(text: str) -> str:
+    """Rewrite every known layout as 'Name: text' lines. Each step leaves other layouts alone."""
+    return _label_name_and_firm(_label_standalone_names(_normalise_bullets(text)))
+
+
 def parse_call(text: str) -> Call:
     """Roles: company speakers are named on the cover or speak before Q&A; the rest are analysts.
 
     Investor-relations hosts are often missing from the cover, hence the second condition.
     Without a Q&A prompt the two groups can't be told apart, so unlisted speakers stay 'unknown'.
     """
-    cover, turns, qa_start = _split(_label_standalone_names(_normalise_bullets(text)))
+    cover, turns, qa_start = _split(_normalise_layout(text))
     analysts = _ANALYST_LIST.search(cover)
     listed = f" {_key_text(cover[: analysts.start()] if analysts else cover)} "
+    # Without a moderator, a company host reads out the prompts.
+    moderated = any(_MODERATOR.search(t.speaker) for t in turns)
     if qa_start is None:
         prompts = (
             i
             for i, t in enumerate(turns)
-            if _MODERATOR.match(t.speaker) and _QA_PROMPT.search(t.text)
+            if (_MODERATOR.search(t.speaker) or not moderated) and _QA_PROMPT.search(t.text)
         )
         qa_start = next(prompts, None)
     hosts = {_key(t.speaker) for t in turns[:qa_start]} if qa_start is not None else set()
-    for turn in turns:
+    for i, turn in enumerate(turns):
         name = _key(turn.speaker)
-        if _MODERATOR.match(turn.speaker):
+        if _MODERATOR.search(turn.speaker):
             turn.role = "moderator"
         elif name in _ANONYMOUS_ANALYST:
             turn.role = "analyst"
+        elif i < (qa_start or 0) and _hosted_by_broker(turn.speaker, name, cover):
+            turn.role = "moderator"
         elif name in hosts or f" {name} " in listed:
             turn.role = "management"
         elif qa_start is not None:
             turn.role = "analyst"
     return Call(turns, qa_start)
+
+
+def _hosted_by_broker(label: str, name: str, cover: str) -> bool:
+    """The label or the speaker's line on the cover names a brokerage."""
+    lines = [ln for ln in cover.splitlines() if name and name in _key_text(ln)]
+    return any(_BROKER.search(text) for text in [label, *lines])
 
 
 def _key_text(text: str) -> str:

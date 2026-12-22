@@ -109,3 +109,58 @@ Question & Answer Session:
         ("analyst", "Why?"),
         ("management", "Costs."),
     ]
+
+
+def test_broker_host_is_not_management():
+    text = """MANAGEMENT: MR. A. B. RAO - CEO
+MODERATOR: MR. SAM HOST - SAMPLE SECURITIES
+- Ms. Nidhi - Moderator:
+- Welcome.
+- Mr. Sam Host - Sample Securities:
+- Thank you Nidhi.
+- Mr. A. B. Rao - CEO:
+- Good quarter.
+Q&A
+- Mr. Dev Mehta - Test Capital:
+- Why?"""
+    roles = [t.role for t in parse_call(text).turns]
+    assert roles == ["moderator", "moderator", "management", "analyst"]
+
+
+def test_name_and_firm_alone_on_a_line():
+    text = """CORPORATE PARTICIPANTS
+Mr. A. B. Rao
+CEO, Example Limited
+Asha Host – Moderator
+Welcome.
+A. B. Rao – Example Limited
+Good quarter.
+Asha Host – Moderator
+The first question is from Dev Mehta.
+Dev Mehta – Sample Securities
+Why?
+A. B. Rao – Example Limited
+Costs.
+Dev Mehta – Sample Securities
+Thanks."""
+    roles = [t.role for t in parse_call(text).turns]
+    assert roles == ["moderator", "management", "moderator", "analyst", "management", "analyst"]
+
+
+def test_company_host_instead_of_a_moderator():
+    text = """Speakers
+A. B. Rao – CEO
+Iris Host: Welcome.
+A. B. Rao: Good quarter.
+Iris Host: The first question is from Dev Mehta.
+Dev Mehta: Why?
+A. B. Rao: Costs."""
+    call = parse_call(text)
+    assert call.qa_start == 2
+    assert [t.role for t in call.turns] == [
+        "management",
+        "management",
+        "management",
+        "analyst",
+        "management",
+    ]
