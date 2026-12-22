@@ -115,9 +115,10 @@ def site_filings(filings: pd.DataFrame, site: pd.DataFrame) -> pd.DataFrame:
 
 
 def fits_quarter(filings: pd.DataFrame) -> pd.Series:
-    """A company-site link can lead to another quarter's PDF, so its date or title has to fit."""
+    """A company-site link can lead to another quarter's PDF: its date, title or name must fit."""
     named = [
-        quarter_of(f.cover or "") == (f.fiscal_year, f.fiscal_quarter)
+        (f.fiscal_year, f.fiscal_quarter)
+        in (quarter_of(f.cover or ""), quarter_of(f.url.rsplit("/", 1)[-1]))
         for f in filings.fillna({"cover": ""}).itertuples()
     ]
     return filings.call_date.notna() | pd.Series(named, index=filings.index)

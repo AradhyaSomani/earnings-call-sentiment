@@ -79,6 +79,7 @@ def test_fits_quarter_by_date_or_by_title():
         (pd.NaT, "Q4 FY23 Earnings Call"),
         (pd.NaT, None),
     ]
-    calls = pd.DataFrame(rows, columns=["call_date", "cover"])
+    calls = pd.DataFrame(rows, columns=["call_date", "cover"]).assign(url="https://x.in/a.pdf")
     calls = calls.assign(fiscal_year=2024.0, fiscal_quarter=1.0)
     assert fits_quarter(calls).tolist() == [True, True, False, False]
+    assert fits_quarter(calls.assign(url="https://x.in/1qfy24-transcript.pdf")).all()
