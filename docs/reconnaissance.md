@@ -44,3 +44,31 @@ the count is exactly 100 on each quarter start from FY23 Q1 to FY26 Q4.
 - Two things are left out: the Tata Motors DVR line, a second share class of a company already in
   the index, and demerged companies that sat in the index for a few days.
 - The September 2026 changes were read from a stored copy of the release, not the PDF itself.
+
+## Phase 1 state, 22 December 2026
+
+Of 1,600 company-quarters, 1,410 (88.1%) have a transcript filing on NSE.
+
+| Status | Company-quarters |
+| --- | --- |
+| Parsed, passes the automatic checks | 917 |
+| Filing is only a letter pointing to the company's website | 353 |
+| Speaker roles uncertain | 67 |
+| Layout not recognised | 52 |
+| No Q&A found | 9 |
+| Scanned, needs OCR | 8 |
+| Download failed | 4 |
+
+The automatic check asks that management speaks at least 40% of the words, that analysts speak, and
+that at least five answers are found. It does not replace the 30-transcript hand check.
+
+Known problems to fix before Phase 3:
+
+- **Prices not adjusted by Yahoo:** Tata Motors (14 October 2025) and Vedanta (30 April 2026) fall
+  40% and 65% in a day, which looks like a demerger. Trent falls 33% on 1 January 2026, which looks
+  like a bonus issue. Check each against NSE's corporate actions and adjust.
+- **ICICI Prudential Life:** NSE lists no announcements under `ICICIPRULI` and Yahoo has prices only
+  from July 2026. Its history is probably under another symbol.
+- **No Yahoo prices** for HDFC Ltd, Mindtree and Piramal Enterprises, which have merged or delisted.
+- **ICICI Bank** files contain a media call as well as the analyst call, and the two are not yet
+  separated. Others may do the same.

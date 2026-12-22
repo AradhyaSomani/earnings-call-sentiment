@@ -12,6 +12,7 @@ dates:
 http:
   user_agent: earnings-call-sentiment/0.1 (student research project)
   min_interval_seconds: 1.5
+  prices_min_interval_seconds: 3.0   # Yahoo answers 429 at a faster pace
   timeout_seconds: 30
 
 market:

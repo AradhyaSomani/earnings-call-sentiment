@@ -47,7 +47,10 @@ def main() -> None:
     cfg = settings()
     http = cfg["http"]
     fetcher = Fetcher(
-        path("raw"), http["user_agent"], http["min_interval_seconds"], http["timeout_seconds"]
+        path("raw"),
+        http["user_agent"],
+        http["prices_min_interval_seconds"],
+        http["timeout_seconds"],
     )
     start, end = str(cfg["dates"]["prices_start"]), datetime.now(UTC).date().isoformat()
     symbols = sorted(load_membership(path("index_membership")).symbol.unique())
