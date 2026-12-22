@@ -1,5 +1,7 @@
 import pytest
+from pdfplumber.utils.exceptions import MalformedPDFException
 
+from ecs.ingest import company_sites
 from ecs.ingest.company_sites import clean_link, quarter_of, transcript_links
 
 
@@ -36,3 +38,24 @@ def test_transcript_links():
         (2025, 1): "https://x.in/t1.pdf",
         (2025, 2): "https://x.in/ir/q2fy25-transcript.pdf",
     }
+
+
+def test_damaged_link_objects_leave_the_printed_links(monkeypatch, tmp_path):
+    class Page:
+        @property
+        def hyperlinks(self):
+            raise MalformedPDFException("maximum recursion depth exceeded")
+
+    class Doc:
+        pages = [Page()]
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+    monkeypatch.setattr(company_sites.pdfplumber, "open", lambda pdf: Doc())
+    text = "The transcript is at https://www.example.com/q1.pdf"
+    links = company_sites.letter_links(tmp_path / "letter.pdf", text)
+    assert links == ["https://www.example.com/q1.pdf"]

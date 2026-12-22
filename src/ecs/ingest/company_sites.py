@@ -9,6 +9,7 @@ from urllib.parse import parse_qs, quote, unquote, urljoin, urlparse
 import pandas as pd
 import pdfplumber
 from bs4 import BeautifulSoup
+from pdfplumber.utils.exceptions import MalformedPDFException
 
 from ecs.config import path, settings
 from ecs.ingest.http import Fetcher, RateLimited
@@ -45,12 +46,25 @@ def clean_link(url: str) -> str:
     return re.sub(r"(\.pdf)[A-Z][A-Za-z]*.*$", r"\1", url.rstrip(".,;"))
 
 
+def _live_links(pdf: Path) -> list[str]:
+    """Clickable links; a page whose link objects are damaged is skipped."""
+    links = []
+    try:
+        with pdfplumber.open(pdf) as doc:
+            for page in doc.pages:
+                try:
+                    links += [h["uri"] for h in page.hyperlinks if h.get("uri")]
+                except MalformedPDFException:
+                    continue
+    except MalformedPDFException:
+        pass
+    return links
+
+
 def letter_links(pdf: Path, text: str) -> list[str]:
     """Links in the letter: live ones first, then any printed ones, rejoined across lines."""
-    with pdfplumber.open(pdf) as doc:
-        links = [h["uri"] for page in doc.pages for h in page.hyperlinks if h.get("uri")]
     joined = re.sub(r"(?<=[/\w%-])\n(?=[\w/%.-])", "", text)
-    links = [clean_link(u) for u in links + _URL.findall(joined)]
+    links = [clean_link(u) for u in _live_links(pdf) + _URL.findall(joined)]
     return list(dict.fromkeys(u for u in links if u.lower().startswith("http")))
 
 
@@ -82,7 +96,7 @@ class SiteReader:
         if self.failures[host] >= 3:
             return None
         try:
-            body = self.fetcher.get(quote(url, safe=":/?&=%~+,;@!()'"), starts_with)
+            body = self.fetcher.get(_safe(url), starts_with)
         except RateLimited:
             self.failures[host] = 3
             return None
