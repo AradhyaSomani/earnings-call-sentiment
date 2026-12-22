@@ -32,6 +32,10 @@ test_companies:
   - {symbol: MARUTI, sector: Auto}
   - {symbol: SUNPHARMA, sector: Pharma}
 
+transcripts:
+  first_filing: 2022-07-01   # FY23 Q1 calls start in July 2022
+  last_filing: 2026-06-30    # FY26 Q4 calls end in June 2026
+
 scorers:
   lm_dictionary:
     master_dictionary: data/raw/lm/master_dictionary.csv
