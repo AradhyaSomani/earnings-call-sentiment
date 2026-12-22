@@ -262,3 +262,28 @@ Because of volumes.
         "V Srikanth",
     ]
     assert [t.role for t in call.turns] == ["management", "analyst", "management"]
+
+
+def test_standalone_names_with_a_separate_analyst_list():
+    text = """CORPORATE PARTICIPANTS:
+Mr. Pavan Agarwal
+ED- Chief Corporate Planning
+Q&A PARTICIPANTS:
+1. Sabri Hazarika : Emkay Global
+2 Mr. Probal Sen ICICI Securities
+Moderator
+Welcome. The first question is from Sabri Hazarika.
+Sabri Hazarika
+Is there a pipeline?
+Pavan Agarwal
+Yes, there is.
+Probal Sen
+Thank you.
+"""
+    roles = [(t.speaker, t.role) for t in parse_call(text).turns]
+    assert roles == [
+        ("Moderator", "moderator"),
+        ("Sabri Hazarika", "analyst"),
+        ("Pavan Agarwal", "management"),
+        ("Probal Sen", "analyst"),
+    ]

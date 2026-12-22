@@ -43,7 +43,7 @@ _BROKER = re.compile(
 _HAND_BACK = re.compile(r"\bclosing (comment|remark)|\bhand (the )?(call|conference|over)", re.I)
 _CLOSING = re.compile(r"\bconclude|\bdisconnect\b", re.I)
 _ANALYST_LIST = re.compile(
-    r"^\W*(analysts?|((conference|corporate) call|external) participants)\b", re.I | re.M
+    r"^\W*(analysts?|((conference|corporate) call|external|q ?& ?a) participants)\b", re.I | re.M
 )
 
 
@@ -101,10 +101,26 @@ def _label_standalone_names(text: str) -> str:
     heads = [i for i, ln in enumerate(lines[:first]) if re.search(r"participants:?$", ln, re.I)]
     if not heads:
         return text
-    names = {ln for ln in lines[heads[-1] + 1 : first] if LABEL.match(f"{ln}:")}
-    names |= {"Moderator", "Operator"}
-    body = [f"{ln}:" if ln in names else ln for ln in lines[first:]]
-    return "\n".join(lines[heads[-1] : first] + body)
+    # Analysts can have a list of their own, just after the company's (ONGC, some Adani calls).
+    start = heads[-1]
+    if len(heads) > 1 and re.match(r"q ?& ?a", lines[start], re.I):
+        start = heads[-2]
+    listed = f" {_key_text(' '.join(lines[start:first]))} "
+
+    def is_name(line: str) -> bool:
+        if line.lower() in ("moderator", "operator"):
+            return True
+        if re.search(r"[a-z]{3}\.$", line):  # the end of a sentence that names someone
+            return False
+        words = _key(line).split()
+        return (
+            1 < len(words) < 6
+            and f" {' '.join(words)} " in listed
+            and bool(LABEL.match(f"{line}:"))
+        )
+
+    body = [f"{ln}:" if is_name(ln) else ln for ln in lines[first:]]
+    return "\n".join(lines[start:first] + body)
 
 
 def _openers(text: str) -> set[str]:
