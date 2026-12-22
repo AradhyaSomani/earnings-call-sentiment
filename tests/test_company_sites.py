@@ -83,3 +83,23 @@ def test_fits_quarter_by_date_or_by_title():
     calls = calls.assign(fiscal_year=2024.0, fiscal_quarter=1.0)
     assert fits_quarter(calls).tolist() == [True, True, False, False]
     assert fits_quarter(calls.assign(url="https://x.in/1qfy24-transcript.pdf")).all()
+
+
+def test_reader_gives_up_on_a_refusing_host_but_not_after_missing_pages():
+    class FakeFetcher:
+        refused = False
+        asked = 0
+
+        def get(self, url, starts_with):
+            self.asked += 1
+            return None
+
+    fetcher = FakeFetcher()
+    reader = company_sites.SiteReader(fetcher)
+    for i in range(5):
+        reader.get(f"https://x.in/missing{i}.pdf", b"%PDF")
+    assert fetcher.asked == 5
+    fetcher.refused = True
+    for i in range(5):
+        reader.get(f"https://x.in/{i}.pdf", b"%PDF")
+    assert fetcher.asked == 8

@@ -1,6 +1,5 @@
 """Parse every downloaded transcript into the calls, turns and sentences tables."""
 
-import re
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
@@ -9,6 +8,7 @@ import pandas as pd
 from ecs.config import path
 from ecs.ingest.company_sites import quarter_of
 from ecs.ingest.transcripts import pdf_name
+from ecs.parse.dates import call_date
 from ecs.parse.pdf_to_text import extract_cached
 from ecs.parse.sections import TaggedTurn, tag_sections
 from ecs.parse.sentences import split_sentences
@@ -16,33 +16,6 @@ from ecs.parse.speakers import parse_call
 
 FOLDERS = {"nse": "transcripts", "company_site": "company_sites"}
 KEYS = ["symbol", "fiscal_year", "fiscal_quarter"]
-_MONTH = (
-    "january|february|march|april|may|june|july|august|september|october|november|december"
-    "|jan|feb|mar|apr|jun|jul|aug|sept|sep|oct|nov|dec"
-)
-_DATE = re.compile(
-    rf"\b(?:(?P<m1>{_MONTH})\.?\s+(?P<d1>\d{{1,2}})(?:st|nd|rd|th)?"
-    rf"|(?P<d2>\d{{1,2}})(?:st|nd|rd|th)?\s+(?:of\s+)?(?P<m2>{_MONTH})\.?)\s*,?\s*(?P<y>20\d\d)\b",
-    re.I,
-)
-
-
-def call_date(cover: str, filed_at: pd.Timestamp) -> pd.Timestamp | None:
-    """The latest date on the cover letter that is before the filing date.
-
-    The letter carries its own date (the filing date), the quarter's end and the call date, so
-    quarter ends are skipped.
-    """
-    found = []
-    for m in _DATE.finditer(cover):
-        text = f"{m['d1'] or m['d2']} {(m['m1'] or m['m2'])[:3]} {m['y']}"
-        date = pd.to_datetime(text, format="%d %b %Y", errors="coerce")
-        if pd.isna(date) or (date + pd.Timedelta(days=1)).day == 1 and date.month % 3 == 0:
-            continue
-        if pd.Timedelta(0) <= filed_at.normalize() - date <= pd.Timedelta(days=45):
-            found.append(date)
-    before = [d for d in found if d < filed_at.normalize()]
-    return max(before or found, default=None)
 
 
 def roles_plausible(tagged: list[TaggedTurn]) -> bool:

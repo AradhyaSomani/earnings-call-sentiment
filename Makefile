@@ -13,6 +13,7 @@ data:
 	python -m ecs.ingest.transcripts
 	python -m ecs.parse.batch
 	python -m ecs.ingest.company_sites  # needs the first parse to know which filings are letters
+	python -m ecs.ingest.investor_pages
 	python -m ecs.parse.batch
 # These stages are built in later phases and fail loudly until then.
 score events backtest app:

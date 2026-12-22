@@ -14,6 +14,10 @@ class RateLimited(RuntimeError):
     """The site answered 429. Stop and come back later rather than keep asking."""
 
 
+class UnexpectedBody(requests.RequestException):
+    """The site answered 200 with something else, usually an HTML notice."""
+
+
 class Fetcher:
     def __init__(self, raw_dir: Path, user_agent: str, min_interval: float, timeout: float = 30):
         self.cache = Path(raw_dir) / "http"
@@ -23,6 +27,7 @@ class Fetcher:
         self.session = requests.Session()
         self.session.headers["User-Agent"] = user_agent
         self._last = 0.0
+        self.refused = False  # the last download failed because of the site, not the address
 
     def visit(self, url: str) -> None:
         """Load a page only for its cookies, which some sites need before answering API calls."""
@@ -46,9 +51,12 @@ class Fetcher:
             response = self.session.get(url, timeout=self.timeout)
             response.raise_for_status()
             if not response.content.lstrip().startswith(starts_with):
-                raise requests.RequestException(f"unexpected body: {response.content[:60]!r}")
+                raise UnexpectedBody(f"unexpected body: {response.content[:60]!r}")
         except requests.RequestException as error:
             self._log_failure(url, error)
+            answered = error.response is not None
+            missing = answered and error.response.status_code in (404, 410)
+            self.refused = not missing and not isinstance(error, UnexpectedBody)
             if error.response is not None and error.response.status_code == 429:
                 raise RateLimited(
                     f"{url.split('/')[2]} is rate-limiting; run again later"
