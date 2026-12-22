@@ -164,3 +164,16 @@ A. B. Rao: Costs."""
         "analyst",
         "management",
     ]
+
+
+def test_broker_named_as_moderator_on_the_cover_runs_the_call():
+    text = """MANAGEMENT: MR. A. B. RAO - CEO
+MODERATOR: MR. SAM HOST - B&K SECURITIES
+Sam Host: Welcome.
+A. B. Rao: Good quarter.
+Sam Host: The first question is from Dev Mehta.
+Dev Mehta: Why?
+A. B. Rao: Costs.
+Sam Host: Thank you."""
+    roles = [t.role for t in parse_call(text).turns]
+    assert roles == ["moderator", "management", "moderator", "analyst", "management", "moderator"]

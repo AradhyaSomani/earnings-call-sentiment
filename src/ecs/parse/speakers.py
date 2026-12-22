@@ -97,7 +97,8 @@ def _label_standalone_names(text: str) -> str:
 def _openers(text: str) -> set[str]:
     """Labels that can start the call: the moderator's or, when a call has no moderator
     label, any person who speaks at least twice."""
-    labels = [m["label"] for ln in text.splitlines() if (m := LABEL.match(ln.strip()))]
+    matches = [m for ln in text.splitlines() if (m := LABEL.match(ln.strip()))]
+    labels = [m["label"] for m in matches if not (m["rest"] or "").isupper()]
     moderators = {label for label in labels if _MODERATOR.search(label)}
     people = {label for label, n in Counter(labels).items() if n > 1 and " " in label}
     return moderators or people
@@ -171,10 +172,12 @@ def parse_call(text: str) -> Call:
             if (_MODERATOR.search(t.speaker) or not moderated) and _QA_PROMPT.search(t.text)
         )
         qa_start = next(prompts, None)
+    named_moderator = re.search(r"^moderators?\s*:(.*)$", cover, re.I | re.M)
+    moderator_line = f" {_key_text(named_moderator[1])} " if named_moderator else ""
     hosts = {_key(t.speaker) for t in turns[:qa_start]} if qa_start is not None else set()
     for i, turn in enumerate(turns):
         name = _key(turn.speaker)
-        if _MODERATOR.search(turn.speaker):
+        if _MODERATOR.search(turn.speaker) or f" {name} " in moderator_line:
             turn.role = "moderator"
         elif name in _ANONYMOUS_ANALYST:
             turn.role = "analyst"
