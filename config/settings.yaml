@@ -19,6 +19,12 @@ market:
   close: "15:30"
   benchmark: ^NSEI
 
+universe:
+  index_name: NIFTY100
+  snapshot: config/nifty100_snapshot_2026-12-22.csv
+  changes: config/nifty100_changes.csv
+  history_start: 2022-04-01
+
 test_companies:
   - {symbol: INFY, sector: IT}
   - {symbol: HDFCBANK, sector: Bank}
