@@ -1,8 +1,11 @@
 """Find and download transcript filings from NSE corporate announcements."""
 
+import io
 import json
 import re
+import zipfile
 from datetime import date, timedelta
+from pathlib import Path
 from urllib.parse import quote
 
 import pandas as pd
@@ -102,6 +105,32 @@ def find(fetcher: Fetcher, wanted: pd.DataFrame, start: date, end: date) -> pd.D
     return found.merge(wanted, on=["symbol", "fiscal_year", "fiscal_quarter"])
 
 
+def pdf_name(url: str) -> str:
+    """File name without NSE's literal '&' and other characters that trip up shells."""
+    return re.sub(r"[^\w.-]", "_", url.rsplit("/", 1)[1])
+
+
+def download(fetcher: Fetcher, filings: pd.DataFrame, folder: Path) -> None:
+    """Save every filing, unzipped if need be. Failures are logged; run again to retry them."""
+    folder.mkdir(parents=True, exist_ok=True)
+    missing = 0
+    for url in filings.url.unique():
+        target = folder / Path(pdf_name(url)).with_suffix(".pdf")
+        if target.exists():
+            continue
+        is_zip = url.lower().endswith(".zip")
+        body = fetcher.get(quote(url, safe=":/&"), starts_with=b"PK" if is_zip else b"%PDF")
+        if body is not None and is_zip:
+            with zipfile.ZipFile(io.BytesIO(body)) as archive:
+                pdfs = [n for n in archive.namelist() if n.lower().endswith(".pdf")]
+                body = archive.read(max(pdfs, key=lambda n: archive.getinfo(n).file_size))
+        if body is None:
+            missing += 1
+        else:
+            target.write_bytes(body)
+    print(f"{filings.url.nunique() - missing} of {filings.url.nunique()} filings on disk")
+
+
 def main() -> None:
     cfg = settings()
     http, window = cfg["http"], cfg["transcripts"]
@@ -120,6 +149,7 @@ def main() -> None:
     gaps.to_csv(out / "transcript_gaps.csv", index=False)
     covered = 1 - len(gaps) / len(wanted)
     print(f"{len(filings)} filings; {covered:.1%} of {len(wanted)} company-quarters have one")
+    download(fetcher, filings, path("raw") / "transcripts")
 
 
 if __name__ == "__main__":
