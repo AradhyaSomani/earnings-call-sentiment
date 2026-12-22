@@ -1,5 +1,6 @@
 """Extract text from transcript PDFs and strip repeated headers, footers and page numbers."""
 
+import json
 import re
 from collections import Counter
 from dataclasses import dataclass
@@ -40,8 +41,26 @@ def clean_pages(pages: list[str], edge: int = 3) -> str:
     return "\n".join(kept)
 
 
+def extract_cached(pdf: Path, folder: Path) -> Document:
+    """`extract`, keeping the page text as JSON: it takes 50 times longer than parsing does."""
+    cached = folder / f"{pdf.stem}.json"
+    if cached.exists():
+        return _document(json.loads(cached.read_text()))
+    pages = _pages(pdf)
+    folder.mkdir(parents=True, exist_ok=True)
+    cached.write_text(json.dumps(pages))
+    return _document(pages)
+
+
 def extract(pdf: Path) -> Document:
+    return _document(_pages(pdf))
+
+
+def _pages(pdf: Path) -> list[str]:
     with pdfplumber.open(pdf) as doc:
-        pages = [page.extract_text() or "" for page in doc.pages]
+        return [page.extract_text() or "" for page in doc.pages]
+
+
+def _document(pages: list[str]) -> Document:
     empty = [i for i, p in enumerate(pages, 1) if len(p.strip()) < MIN_CHARS]
     return Document(clean_pages(pages), len(pages), empty)
