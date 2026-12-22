@@ -1,8 +1,10 @@
+import pandas as pd
 import pytest
 from pdfplumber.utils.exceptions import MalformedPDFException
 
 from ecs.ingest import company_sites
 from ecs.ingest.company_sites import clean_link, quarter_of, transcript_links
+from ecs.parse.batch import fits_quarter, site_filings
 
 
 @pytest.mark.parametrize(
@@ -59,3 +61,24 @@ def test_damaged_link_objects_leave_the_printed_links(monkeypatch, tmp_path):
     text = "The transcript is at https://www.example.com/q1.pdf"
     links = company_sites.letter_links(tmp_path / "letter.pdf", text)
     assert links == ["https://www.example.com/q1.pdf"]
+
+
+def test_site_filings_take_the_date_of_the_letter():
+    key = {"symbol": "GAIL", "fiscal_year": 2024, "fiscal_quarter": 1}
+    filed = pd.Timestamp("2023-08-01 18:00")
+    nse = pd.DataFrame([{**key, "filed_at": filed, "url": "a", "file": "a.pdf", "source": "nse"}])
+    site = pd.DataFrame([{**key, "filed_at": filed, "url": "b", "file": "GAIL_FY2024Q1.pdf"}])
+    row = site_filings(nse, site).iloc[0]
+    assert (row.filed_at, row.file, row.source) == (filed, "GAIL_FY2024Q1.pdf", "company_site")
+
+
+def test_fits_quarter_by_date_or_by_title():
+    rows = [
+        (pd.Timestamp("2023-07-31"), "Conference call"),
+        (pd.NaT, "Q1 FY24 Earnings Call"),
+        (pd.NaT, "Q4 FY23 Earnings Call"),
+        (pd.NaT, None),
+    ]
+    calls = pd.DataFrame(rows, columns=["call_date", "cover"])
+    calls = calls.assign(fiscal_year=2024.0, fiscal_quarter=1.0)
+    assert fits_quarter(calls).tolist() == [True, True, False, False]

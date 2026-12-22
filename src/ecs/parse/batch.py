@@ -7,12 +7,14 @@ from pathlib import Path
 import pandas as pd
 
 from ecs.config import path
+from ecs.ingest.company_sites import quarter_of
 from ecs.ingest.transcripts import pdf_name
 from ecs.parse.pdf_to_text import extract_cached
 from ecs.parse.sections import TaggedTurn, tag_sections
 from ecs.parse.sentences import split_sentences
 from ecs.parse.speakers import parse_call
 
+FOLDERS = {"nse": "transcripts", "company_site": "company_sites"}
 KEYS = ["symbol", "fiscal_year", "fiscal_quarter"]
 _MONTH = (
     "january|february|march|april|may|june|july|august|september|october|november|december"
@@ -82,7 +84,7 @@ def parse_file(pdf: Path) -> dict:
         "n_pages": doc.n_pages,
         "n_ocr_pages": len(doc.ocr_pages),
         "n_turns": len(tagged),
-        "cover": doc.text[:4000],
+        "cover": doc.opening + "\n" + doc.text[:4000],
         "turns": [
             {
                 "seq_no": t.turn.seq_no,
@@ -106,11 +108,32 @@ def best_filing(filings: pd.DataFrame) -> pd.DataFrame:
     return ranked.drop_duplicates(KEYS).drop(columns="ok").sort_values(KEYS, ignore_index=True)
 
 
+def site_filings(filings: pd.DataFrame, site: pd.DataFrame) -> pd.DataFrame:
+    """Rows for company-site PDFs, dated by the exchange letter that pointed to them."""
+    letters = filings.drop(columns=["url", "file", "source"]).drop_duplicates([*KEYS, "filed_at"])
+    return letters.merge(site, on=[*KEYS, "filed_at"]).assign(source="company_site")
+
+
+def fits_quarter(filings: pd.DataFrame) -> pd.Series:
+    """A company-site link can lead to another quarter's PDF, so its date or title has to fit."""
+    named = [
+        quarter_of(f.cover or "") == (f.fiscal_year, f.fiscal_quarter)
+        for f in filings.fillna({"cover": ""}).itertuples()
+    ]
+    return filings.call_date.notna() | pd.Series(named, index=filings.index)
+
+
 def main() -> None:
     filings = pd.read_parquet(path("interim") / "transcript_filings.parquet")
     filings["file"] = [str(Path(pdf_name(u)).with_suffix(".pdf")) for u in filings.url]
-    folder = path("raw") / "transcripts"
-    pdfs = [folder / f for f in filings.file.unique() if (folder / f).exists()]
+    filings["source"] = "nse"
+    site_list = path("interim") / "company_site_transcripts.parquet"
+    if site_list.exists():
+        filings = pd.concat([filings, site_filings(filings, pd.read_parquet(site_list))])
+    pdfs = [
+        path("raw") / FOLDERS[s] / f for f, s in set(zip(filings.file, filings.source, strict=True))
+    ]
+    pdfs = sorted(p for p in pdfs if p.exists())
     with ProcessPoolExecutor() as pool:
         parsed = pd.DataFrame(pool.map(parse_file, pdfs, chunksize=4))
     filings = filings.merge(parsed, on="file", how="left")
@@ -122,6 +145,9 @@ def main() -> None:
             for c, f in zip(filings.cover.fillna(""), filings.filed_at, strict=True)
         ]
     )
+
+    wrong = (filings.source == "company_site") & (filings.n_turns > 0) & ~fits_quarter(filings)
+    filings.loc[wrong, "status"] = "date_mismatch"
 
     calls = best_filing(filings).reset_index(names="call_id")
     good = calls[calls.status == "ok"]

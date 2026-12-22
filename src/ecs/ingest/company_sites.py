@@ -135,7 +135,7 @@ def main() -> None:
     rows = []
     for call in letters.itertuples():
         text = "\n".join(json.loads((pages_dir / f"{Path(call.file).stem}.json").read_text()))
-        when = (call.fiscal_year, call.fiscal_quarter)
+        when = (int(call.fiscal_year), int(call.fiscal_quarter))
         got = reader.transcript(letter_links(raw / call.file, text), when)
         if got:
             url, body = got

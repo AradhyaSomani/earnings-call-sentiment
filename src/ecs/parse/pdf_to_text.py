@@ -17,6 +17,7 @@ class Document:
     text: str
     n_pages: int
     ocr_pages: list[int]  # 1-based pages with almost no text
+    opening: str = ""  # uncleaned start: a call date repeated as a page header survives here
 
 
 def _shape(line: str) -> str:
@@ -63,4 +64,4 @@ def _pages(pdf: Path) -> list[str]:
 
 def _document(pages: list[str]) -> Document:
     empty = [i for i, p in enumerate(pages, 1) if len(p.strip()) < MIN_CHARS]
-    return Document(clean_pages(pages), len(pages), empty)
+    return Document(clean_pages(pages), len(pages), empty, "\n".join(pages)[:4000])
