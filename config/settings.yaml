@@ -1,0 +1,27 @@
+paths:
+  raw: data/raw
+  interim: data/interim
+  processed: data/processed
+  index_membership: config/index_membership.csv
+
+dates:
+  prices_start: 2021-04-01
+  dev_fiscal_years: [2023, 2024, 2025]
+  holdout_fiscal_years: [2026]     # do not analyse before the holdout-frozen tag
+
+http:
+  user_agent: earnings-call-sentiment/0.1 (student research project)
+  min_interval_seconds: 1.5
+  timeout_seconds: 30
+
+market:
+  timezone: Asia/Kolkata
+  close: "15:30"
+  benchmark: ^NSEI
+
+test_companies:
+  - {symbol: INFY, sector: IT}
+  - {symbol: HDFCBANK, sector: Bank}
+  - {symbol: HINDUNILVR, sector: FMCG}
+  - {symbol: MARUTI, sector: Auto}
+  - {symbol: SUNPHARMA, sector: Pharma}
