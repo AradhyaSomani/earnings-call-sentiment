@@ -10,6 +10,10 @@ from pathlib import Path
 import requests
 
 
+class RateLimited(RuntimeError):
+    """The site answered 429. Stop and come back later rather than keep asking."""
+
+
 class Fetcher:
     def __init__(self, raw_dir: Path, user_agent: str, min_interval: float, timeout: float = 30):
         self.cache = Path(raw_dir) / "http"
@@ -45,6 +49,10 @@ class Fetcher:
                 raise requests.RequestException(f"unexpected body: {response.content[:60]!r}")
         except requests.RequestException as error:
             self._log_failure(url, error)
+            if error.response is not None and error.response.status_code == 429:
+                raise RateLimited(
+                    f"{url.split('/')[2]} is rate-limiting; run again later"
+                ) from error
             return None
         finally:
             self._last = time.monotonic()
