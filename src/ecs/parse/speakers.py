@@ -23,7 +23,7 @@ _QA_PROMPT = re.compile(
     re.I,
 )
 _QA_HEADING = re.compile(r"^(questions? (&|and) answers?|q ?& ?a)( session)?\s*:?$", re.I)
-_BULLET = re.compile(r"^\s*[−•▪-]\s*")
+_BULLET = re.compile(r"^\s*[−•▪➢\uf02d\uf0b7\uf0a7\uf0d8-]\s*")
 # A broker that hosts the call introduces it, and is neither management nor an analyst asking.
 _BROKER = re.compile(
     r"\b(securities|broking|brokers?|research|equities|stock|capital markets|lilladher)\b", re.I
@@ -95,13 +95,15 @@ def _label_standalone_names(text: str) -> str:
 
 
 def _openers(text: str) -> set[str]:
-    """Labels that can start the call: the moderator's or, when a call has no moderator
-    label, any person who speaks at least twice."""
+    """Labels that can start the call: the moderator's, and anyone who speaks both before and
+    after the first moderator label (or at least twice, when there is none)."""
     matches = [m for ln in text.splitlines() if (m := LABEL.match(ln.strip()))]
     labels = [m["label"] for m in matches if not (m["rest"] or "").isupper()]
     moderators = {label for label in labels if _MODERATOR.search(label)}
-    people = {label for label, n in Counter(labels).items() if n > 1 and " " in label}
-    return moderators or people
+    first = next((i for i, label in enumerate(labels) if label in moderators), None)
+    if first is not None:
+        return moderators | {x for x in labels[:first] if x in labels[first:] and " " in x}
+    return {label for label, n in Counter(labels).items() if n > 1 and " " in label}
 
 
 def _label_name_and_firm(text: str) -> str:
@@ -163,15 +165,11 @@ def parse_call(text: str) -> Call:
     cover, turns, qa_start = _split(_normalise_layout(text))
     analysts = _ANALYST_LIST.search(cover)
     listed = f" {_key_text(cover[: analysts.start()] if analysts else cover)} "
-    # Without a moderator, a company host reads out the prompts.
-    moderated = any(_MODERATOR.search(t.speaker) for t in turns)
+    # A company host reads out the prompts when the moderator does not.
     if qa_start is None:
-        prompts = (
-            i
-            for i, t in enumerate(turns)
-            if (_MODERATOR.search(t.speaker) or not moderated) and _QA_PROMPT.search(t.text)
-        )
-        qa_start = next(prompts, None)
+        prompts = [i for i, t in enumerate(turns) if _QA_PROMPT.search(t.text)]
+        by_moderator = [i for i in prompts if _MODERATOR.search(turns[i].speaker)]
+        qa_start = next(iter(by_moderator or prompts), None)
     named_moderator = re.search(r"^moderators?\s*:(.*)$", cover, re.I | re.M)
     moderator_line = f" {_key_text(named_moderator[1])} " if named_moderator else ""
     hosts = {_key(t.speaker) for t in turns[:qa_start]} if qa_start is not None else set()
