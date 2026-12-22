@@ -40,7 +40,7 @@ def drop_non_trading_days(prices: pd.DataFrame, benchmark: str) -> pd.DataFrame:
     trading_days = prices.loc[prices.ticker == benchmark, "trade_date"]
     if trading_days.empty:
         raise ValueError(f"no prices for {benchmark}, so trading days are unknown")
-    return prices[prices.trade_date.isin(trading_days)]
+    return prices[prices.trade_date.isin(trading_days)].reset_index(drop=True)
 
 
 def main() -> None:
@@ -67,10 +67,10 @@ def main() -> None:
         else:
             frames.append(frame.assign(ticker=ticker))
     if frames:
-        out = path("processed")
+        out = path("interim")
         out.mkdir(parents=True, exist_ok=True)
         prices = drop_non_trading_days(pd.concat(frames), cfg["market"]["benchmark"])
-        prices.to_parquet(out / "prices.parquet", index=False)
+        prices.to_parquet(out / "yahoo_prices.parquet", index=False)
     print(f"prices for {len(frames)} of {len(tickers)} tickers")
     if failed:
         # Expected for companies that have merged or delisted, so not an error.
