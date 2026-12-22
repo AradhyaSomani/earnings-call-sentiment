@@ -1,0 +1,46 @@
+# Data reconnaissance: FY25 Q2
+
+Five transcripts, all from the NSE archive (`https://nsearchives.nseindia.com/corporate/<file>`).
+All five are text PDFs; none needs OCR.
+
+| Company | File | Pages | Turns | Layout | Q&A starts at |
+| --- | --- | --- | --- | --- | --- |
+| Infosys | `INFY_22102024201421_SEfiling_Earningscalltranscript.pdf` | 43 | 106 | name alone on a line; press conference first in the same PDF | moderator prompt |
+| HDFC Bank | `HDFCBANK_25102024160334_SETranscriptofEarnings19102024.pdf` | 17 | 91 | `Name:` | moderator prompt |
+| Hindustan Unilever | `HINDUNILVR_29102024192209_SEIntimationTranscript29102024Signed.pdf` | 43 | 84 | `Name:` | moderator prompt |
+| Sun Pharma | `SUNPHARMA_04112024180318_IntimationSE20241104EarningsCallTranscriptQ2FY25.pdf` | 23 | 172 | `Name:` | moderator prompt |
+| Mahindra & Mahindra | `M&M_11112024143833_SEIntimationregardingTranscriptofAnalystMeetNovember111124.pdf` | 20 | 46 | bulleted `Name – Title:`, sometimes wrapped; analysts often just "Participant" | printed heading |
+
+The speaker lists, roles and Q&A start were read through for each. Turn-by-turn checking against
+the PDFs is the Phase 1 quality check and has not been done.
+
+## Findings
+
+- **NSE announcements can be queried by script.** The API on `www.nseindia.in` (NSE now redirects
+  there from `.com`) returned every announcement for a symbol over 17 months in one call. For the
+  five first-choice companies it listed a transcript filing for all 30 company-quarters from FY24
+  Q1 to FY25 Q2.
+- **A filing is not always the transcript.** Maruti's six filings are one-page letters pointing to
+  its website, so Mahindra & Mahindra stands in as the auto company. Maruti needs the
+  company-site fallback in Phase 1. The transcript link that web search gives for Maruti, on
+  `marutistoragenew.blob.core.windows.net`, now redirects to an unrelated site; do not use it.
+- **Transcripts do not state the call time.** None of the five does. The notice filed before the
+  call does (HDFC Bank: 18:00 IST on 19 October 2024), so day 0 needs those notices as well.
+- **Yahoo has zero-volume stock rows on some holidays** (15 January 2026). Dates without an index
+  close are dropped.
+- **"Question" is on the Loughran-McDonald negative list.** It was by far the most frequent
+  negative word in these five calls, and removing it cut Infosys's negative share in Q&A from 11.9%
+  to 4.7% of sentences. The scorer ignores it, along with "good" in greetings.
+
+## Nifty 100 history
+
+`config/index_membership.csv` is rebuilt from NSE's constituent file of 22 December 2026 by undoing
+the changes in 11 NSE Indices press releases (`config/nifty100_changes.csv`). Every change fits and
+the count is exactly 100 on each quarter start from FY23 Q1 to FY26 Q4.
+
+- Symbols that stayed in the index carry today's name (for example ETERNAL, once ZOMATO). NSE's
+  announcement search also files a company's whole history under its latest symbol, so no table of
+  old symbols is needed there.
+- Two things are left out: the Tata Motors DVR line, a second share class of a company already in
+  the index, and demerged companies that sat in the index for a few days.
+- The September 2026 changes were read from a stored copy of the release, not the PDF itself.
