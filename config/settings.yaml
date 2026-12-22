@@ -31,3 +31,8 @@ test_companies:
   - {symbol: HINDUNILVR, sector: FMCG}
   - {symbol: MARUTI, sector: Auto}
   - {symbol: SUNPHARMA, sector: Pharma}
+
+scorers:
+  lm_dictionary:
+    master_dictionary: data/raw/lm/master_dictionary.csv
+    negation_window: 3
