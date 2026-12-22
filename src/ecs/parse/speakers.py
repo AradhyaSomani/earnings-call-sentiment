@@ -8,7 +8,7 @@ from dataclasses import dataclass
 _TITLE = r"(?:(?:Mr|Ms|Mrs|Dr)\.?\s+)?"
 _WORD = r"(?:[A-Z][\w.'’&-]*|&|of|and|the|\([A-Z][^)]*\))"
 LABEL = re.compile(
-    rf"^(?P<label>{_TITLE}{_WORD}(?:[ ,–-]+{_WORD}){{0,9}})\s*:(?:\s+(?P<rest>.*))?$"
+    rf"^(?P<label>{_TITLE}{_WORD}(?:[ ,–-]+{_WORD}){{0,13}})\s*:(?:\s+(?P<rest>.*))?$"
 )
 _MODERATOR = re.compile(r"\b(moderator|operator)\b|^host$", re.I)
 _ANONYMOUS_ANALYST = {"participant", "analyst", "unidentified analyst", "unidentified participant"}
@@ -27,13 +27,23 @@ _QA_PROMPT = re.compile(
 _QA_HEADING = re.compile(r"^(questions? (&|and) answers?|q ?& ?a)( session)?\s*:?$", re.I)
 _BULLET = re.compile(r"^\s*[−•▪➢\uf02d\uf0b7\uf0a7\uf0d8-]\s*")
 # A broker that hosts the call introduces it, and is neither management nor an analyst asking.
+_EXECUTIVE = re.compile(
+    r"\b(officer|director|president|head|chair(man|person)|manager|secretary|relations"
+    r"|c[efot]o|cmd|md)\b",
+    re.I,
+)
+_TITLED = re.compile(r"^(Mr|Ms|Mrs|Dr|Shri|Smt|Sh)\b\.?\s")
+_TIME = r"\d{1,2}[:.]\d\d(?:[:.]\d\d)?"
+_TIMED = re.compile(rf"^(\S.*?)\s*(?:\({_TIME}\)\s*:|{_TIME}\s*[–-]\s*{_TIME}(?:\s*\(.*\))?)$")
+_QA_TIMED = re.compile(rf"^(q ?& ?a session)\s*\({_TIME}\s*[–-]\s*{_TIME}\)$", re.I)
+_SPEAKER_IN_BRACKETS = re.compile(r"^(?:Questioner|Company Speaker)\s*\((.+?)\)?\s*:?$")
 _BROKER = re.compile(
     r"\b(securities|broking|brokers?|research|equities|stock|capital markets|lilladher)\b", re.I
 )
 _HAND_BACK = re.compile(r"\bclosing (comment|remark)|\bhand (the )?(call|conference|over)", re.I)
 _CLOSING = re.compile(r"\bconclude|\bdisconnect\b", re.I)
 _ANALYST_LIST = re.compile(
-    r"^\W*(analysts?|(conference call|external) participants)\b", re.I | re.M
+    r"^\W*(analysts?|((conference|corporate) call|external) participants)\b", re.I | re.M
 )
 
 
@@ -54,7 +64,7 @@ class Call:
 def _key(name: str) -> str:
     """Name without title, firm or punctuation, for matching."""
     name = re.split(r"\s+[–-]\s+|,", name)[0]
-    name = re.sub(r"\b(mr|ms|mrs|dr)\b\.?", " ", name, flags=re.I)
+    name = re.sub(r"\b(mr|ms|mrs|dr|shri|smt|sh)\b\.?", " ", name, flags=re.I)
     return " ".join(re.sub(r"[^a-z ]", " ", name.lower()).split())
 
 
@@ -99,14 +109,19 @@ def _label_standalone_names(text: str) -> str:
 
 def _openers(text: str) -> set[str]:
     """Labels that can start the call: the moderator's, and anyone who speaks both before and
-    after the first moderator label (or at least twice, when there is none)."""
+    after the first moderator label. Without a moderator: anyone who speaks twice, or whose
+    titled name ('Sh V Srikanth') is also printed elsewhere, such as in the participant list."""
     matches = [m for ln in text.splitlines() if (m := LABEL.match(ln.strip()))]
     labels = [m["label"] for m in matches if not (m["rest"] or "").isupper()]
     moderators = {label for label in labels if _MODERATOR.search(label)}
     first = next((i for i, label in enumerate(labels) if label in moderators), None)
     if first is not None:
         return moderators | {x for x in labels[:first] if x in labels[first:] and " " in x}
-    return {label for label, n in Counter(labels).items() if n > 1 and " " in label}
+    return {
+        label
+        for label, n in Counter(labels).items()
+        if " " in label and (n > 1 or _TITLED.match(label) and text.count(label) > 1)
+    }
 
 
 def _label_name_and_firm(text: str) -> str:
@@ -126,6 +141,66 @@ def _label_name_and_firm(text: str) -> str:
     return "\n".join(lines[:first] + [f"{ln}:" if ln in speakers else ln for ln in lines[first:]])
 
 
+def _tidy_labels(text: str) -> str:
+    """Drop time stamps from labels (Jio Financial, Reliance) and use one kind of dash."""
+    out = []
+    for line in map(str.strip, text.splitlines()):
+        if re.match(r"^[A-Z][\w.]*( [A-Z][\w.]*){1,3} — \S.{,90}$", line):
+            line = line.replace("—", "–")
+        if (m := _TIMED.match(line)) and LABEL.match(f"{m[1]}:"):
+            line = f"{m[1]}:"
+        elif m := _SPEAKER_IN_BRACKETS.match(line):
+            line = f"{m[1]}:"
+        elif m := _QA_TIMED.match(line):
+            line = m[1]
+        out.append(line)
+    return "\n".join(out)
+
+
+def _label_participants(text: str) -> str:
+    """Add the colon to 'Amit Rao, Axis Capital' lines (Tata Steel) that repeat a line of the
+    participant list printed above the call."""
+    lines = text.splitlines()
+    first = next(
+        (i for i, ln in enumerate(lines) if re.match(r"(operator|moderator):", ln, re.I)), 0
+    )
+    heads = [i for i, ln in enumerate(lines[:first]) if re.search(r"participants:?$", ln, re.I)]
+    if not heads:
+        return text
+    listed = {ln for ln in lines[heads[0] + 1 : first] if "," in ln and LABEL.match(f"{ln}:")}
+    return "\n".join(lines[:first] + [f"{ln}:" if ln in listed else ln for ln in lines[first:]])
+
+
+def _label_titled_lines(text: str) -> str:
+    """Handle meetings without a moderator (SBI, Siemens), where a bullet often precedes both
+    the label, 'Mr. A. Rao – Chairman, Example', and the speech."""
+    lines = text.splitlines()
+    if any(re.match(r"\W*(moderator|operator)\s*:", ln, re.I) for ln in lines):
+        return text
+    bare = [_BULLET.sub("", ln).strip() for ln in lines]
+    for i, (line, tail) in enumerate(zip(bare, bare[1:], strict=False)):
+        wrapped = _TITLED.match(line) and " - " in line.replace("–", "-") and line[-1] != ":"
+        if wrapped and tail.endswith(":") and len(tail) < 40 and LABEL.match(f"{line} {tail}"):
+            bare[i], bare[i + 1] = f"{line} {tail}", ""
+    is_label = [
+        bool(
+            _TITLED.match(ln)
+            and re.search(r":$|\s[–-]\s", ln)
+            and LABEL.match(f"{ln.rstrip(' :')}:")
+        )
+        for ln in bare
+    ]
+    counts = Counter(ln for ln, label in zip(bare, is_label, strict=True) if label)
+    if sum(n for n in counts.values() if n > 1) < 10:
+        return text
+    first = next(i for i, ln in enumerate(bare) if is_label[i] and counts[ln] > 1)
+    body = [
+        f"{ln.rstrip(' :')}:" if label else ln
+        for ln, label in zip(bare[first:], is_label[first:], strict=True)
+    ]
+    return "\n".join(lines[:first] + body)
+
+
 def _split(text: str) -> tuple[str, list[Turn], int | None]:
     """Return the cover (everything before the first moderator label), the turns, and the
     index of the first turn under a printed "Question and answer" heading, if there is one."""
@@ -141,7 +216,8 @@ def _split(text: str) -> tuple[str, list[Turn], int | None]:
         label = match["label"] if match else None
         if label and _HEADING.match(label):
             label = None
-        if label and label.lower() in _NOT_SPEAKERS:
+        # "Management:" heads a list on the cover, but some calls also use it as a speaker.
+        if label and label.lower() in _NOT_SPEAKERS and not (turns and label == "Management"):
             if label.lower() == "disclaimer" and turns and _CLOSING.search(turns[-1].text):
                 break
             label = None
@@ -158,7 +234,8 @@ def _split(text: str) -> tuple[str, list[Turn], int | None]:
 
 def _normalise_layout(text: str) -> str:
     """Rewrite every known layout as 'Name: text' lines. Each step leaves other layouts alone."""
-    return _label_name_and_firm(_label_standalone_names(_normalise_bullets(text)))
+    text = _label_titled_lines(_tidy_labels(_normalise_bullets(text)))
+    return _label_name_and_firm(_label_participants(_label_standalone_names(text)))
 
 
 def parse_call(text: str) -> Call:
@@ -175,23 +252,79 @@ def parse_call(text: str) -> Call:
         prompts = [i for i, t in enumerate(turns) if _QA_PROMPT.search(t.text)]
         by_moderator = [i for i in prompts if _MODERATOR.search(turns[i].speaker)]
         qa_start = next(iter(by_moderator or prompts), None)
+    company = _company_firms(turns, listed)
+    if qa_start is None and not any(_MODERATOR.search(t.speaker) for t in turns):
+        qa_start = _first_outsider(turns, listed, company)
     named_moderator = re.search(r"^moderators?\s*:(.*)$", cover, re.I | re.M)
     moderator_line = f" {_key_text(named_moderator[1])} " if named_moderator else ""
     hosts = {_key(t.speaker) for t in turns[:qa_start]} if qa_start is not None else set()
+    brokers: set[str] = set()
     roles: dict[str, str] = {}
     for i, turn in enumerate(turns):
         name = _key(turn.speaker)
         if _MODERATOR.search(turn.speaker) or f" {name} " in moderator_line:
             turn.role = "moderator"
+        elif name == "management":
+            turn.role = "management"
         elif name in _ANONYMOUS_ANALYST:
             turn.role = "analyst"
-        elif i < (qa_start or 0) and _hosted_by_broker(turn.speaker, name, cover):
+        elif name in brokers or (
+            i < (qa_start or 0) and _hosted_by_broker(turn.speaker, name, cover)
+        ):
+            brokers.add(name)
             turn.role = "moderator"
+        elif i >= (qa_start or len(turns)) and _role_by_label(turn.speaker, company) == "analyst":
+            turn.role = "analyst"
         elif name in hosts or f" {name} " in listed:
             turn.role = "management"
+        elif qa_start is not None and (role := _role_by_label(turn.speaker, company)):
+            turn.role = roles[name] = role
         elif qa_start is not None:
             turn.role = roles.setdefault(name, _role_in_qa(turns, i, name))
     return Call(turns, qa_start)
+
+
+def _firm(label: str) -> str:
+    """The firm in 'Mr. A. Rao – Chairman, Example Limited'; empty when only a title is given."""
+    parts = re.split(r"\s+[–-]\s+|,\s*", label)
+    if len(parts) < 2 or _EXECUTIVE.search(parts[-1]):
+        return ""
+    return re.sub(r" (limited|ltd)$", "", _key_text(parts[-1]))
+
+
+def _company_firms(turns: list[Turn], listed: str) -> set[str]:
+    """How the labels name the company: the firms of participants listed as management, or the
+    firm of whoever speaks first when none of them is on the list. Broker hosts don't count."""
+    labels = [t.speaker for t in turns]
+    speakers = [s for s in labels if not _MODERATOR.search(s) and not _BROKER.search(s)]
+    on_list = {_firm(s) for s in speakers if f" {_key(s)} " in listed} - {""}
+    return on_list or {_firm(s) for s in speakers[:1]} - {""}
+
+
+def _outside(firm: str, company: set[str]) -> bool:
+    """'State Bank' and 'State Bank of India' are the same firm."""
+    return bool(firm and company) and not any(
+        firm.startswith(c) or c.startswith(firm) for c in company
+    )
+
+
+def _role_by_label(label: str, company: set[str]) -> str | None:
+    """Role from the firm or job title in the label; None when they don't settle it."""
+    firm, titled = _firm(label), bool(_EXECUTIVE.search(label))
+    if firm and company:
+        return "analyst" if _outside(firm, company) else "management"
+    if firm:
+        return None if titled else "analyst"
+    return "management" if titled else None
+
+
+def _first_outsider(turns: list[Turn], listed: str, company: set[str]) -> int | None:
+    """Where Q&A starts in a meeting without a moderator: the first speaker from another firm."""
+    for i, turn in enumerate(turns):
+        firm, name = _firm(turn.speaker), f" {_key(turn.speaker)} "
+        if i and _outside(firm, company) and name not in listed:
+            return i
+    return None
 
 
 def _role_in_qa(turns: list[Turn], i: int, name: str) -> str:

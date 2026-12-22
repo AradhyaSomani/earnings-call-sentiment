@@ -201,3 +201,64 @@ Omar Khan: Thank you."""
         "Lina Roy": "analyst",
         "Omar Khan": "management",
     }
+
+
+def _roles(text):
+    return {t.speaker.split(" –")[0].split(",")[0]: t.role for t in parse_call(text).turns}
+
+
+def test_meeting_without_a_moderator_uses_the_firm_in_each_label():
+    text = (
+        """Example Limited Analyst Meet
+Management: Mr. A Rao, Chairman
+- Mr. A Rao – Chairman, Example Limited:
+- Welcome to the meeting.
+- Ms. B Iyer – Head, Investor Relations, Example Limited:
+- Please ask your questions.
+"""
+        + """- Mr. C Shah – Managing Director, Indus Equity:
+- What is the outlook for margins?
+- Mr. A Rao – Chairman, Example Limited:
+- Margins should hold.
+- Ms. B Iyer – Head, Investor Relations, Example Limited:
+- Next, please.
+""" * 3
+    )
+    call = parse_call(text)
+    assert _roles(text) == {
+        "Mr. A Rao": "management",
+        "Ms. B Iyer": "management",
+        "Mr. C Shah": "analyst",
+    }
+    assert call.qa_start == 2
+    assert call.turns[0].text == "Welcome to the meeting."
+
+
+def test_management_as_a_speaker_name():
+    text = """Example Limited
+Management: Mr. A Rao, Chairman
+Moderator: Welcome. The first question is from the line of Amit Shah.
+Amit Shah: What is the outlook?
+Management: It is good.
+"""
+    assert [t.role for t in parse_call(text).turns] == ["moderator", "analyst", "management"]
+
+
+def test_time_stamps_and_bracketed_names():
+    text = """Call Participants:
+Sh V Srikanth, CFO
+Sh V Srikanth 00:00:01 – 00:06:32 (Group Performance)
+Revenue grew.
+Q&A Session (01:20:17 – 01:47:40)
+Questioner (Probal Sen, ICICI Securities)
+Why?
+Company Speaker (V Srikanth)
+Because of volumes.
+"""
+    call = parse_call(text)
+    assert [t.speaker for t in call.turns] == [
+        "Sh V Srikanth",
+        "Probal Sen, ICICI Securities",
+        "V Srikanth",
+    ]
+    assert [t.role for t in call.turns] == ["management", "analyst", "management"]
