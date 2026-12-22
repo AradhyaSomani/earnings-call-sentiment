@@ -1,0 +1,17 @@
+Example Widgets Limited
+Earnings Conference Call
+Date: January 1, 2020
+MANAGEMENT: MR. A. B. RAO – CHIEF EXECUTIVE OFFICER
+Moderator: Ladies and gentlemen, good day. There will be a question-and-answer session after the
+opening remarks. I now hand over to Mr. Rao.
+A. B. Rao: Thank you. We had three priorities: growth, margins and cash.
+Note: figures are in crore.
+Ms. Priya Shah – Chief Financial Officer: Margins were stable.
+Moderator: Thank you. We will take the first question from Dev Mehta from Sample Securities.
+Dev Mehta: Why did margins not improve?
+A. B. Rao: Input costs rose.
+Priya Shah: And freight costs too.
+Moderator: The next question is from Lina Roy.
+Lina Roy, Test Capital: What is the outlook?
+A. B. Rao: Demand is uncertain.
+Moderator: Thank you all. You may disconnect now.
