@@ -9,7 +9,7 @@ import pandas as pd
 from ecs.config import path
 from ecs.ingest.transcripts import pdf_name
 from ecs.parse.pdf_to_text import extract_cached
-from ecs.parse.sections import tag_sections
+from ecs.parse.sections import TaggedTurn, tag_sections
 from ecs.parse.sentences import split_sentences
 from ecs.parse.speakers import parse_call
 
@@ -43,12 +43,24 @@ def call_date(cover: str, filed_at: pd.Timestamp) -> pd.Timestamp | None:
     return max(before or found, default=None)
 
 
-def status(n_turns: int, n_pages: int, n_ocr: int, has_qa: bool) -> str:
+def roles_plausible(tagged: list[TaggedTurn]) -> bool:
+    """Management does most of the talking and answers several questions on any real call."""
+    words = {"management": 0, "analyst": 0, "moderator": 0, "unknown": 0}
+    for t in tagged:
+        words[t.turn.role] += len(t.turn.text.split())
+    answers = sum(t.kind == "answer" for t in tagged)
+    share = words["management"] / max(1, sum(words.values()))
+    return share >= 0.4 and words["analyst"] > 0 and answers >= 5
+
+
+def status(n_turns: int, n_pages: int, n_ocr: int, has_qa: bool, plausible: bool) -> str:
     if n_ocr > n_pages / 2:
         return "needs_ocr"
     if n_turns == 0:
         return "cover_letter_only" if n_pages <= 4 else "layout_not_recognised"
-    return "ok" if has_qa else "no_qa_found"
+    if not has_qa:
+        return "no_qa_found"
+    return "ok" if plausible else "roles_uncertain"
 
 
 def parse_file(pdf: Path) -> dict:
@@ -60,7 +72,13 @@ def parse_file(pdf: Path) -> dict:
     tagged = tag_sections(call)
     return {
         "file": pdf.name,
-        "status": status(len(tagged), doc.n_pages, len(doc.ocr_pages), call.qa_start is not None),
+        "status": status(
+            len(tagged),
+            doc.n_pages,
+            len(doc.ocr_pages),
+            call.qa_start is not None,
+            roles_plausible(tagged),
+        ),
         "n_pages": doc.n_pages,
         "n_ocr_pages": len(doc.ocr_pages),
         "n_turns": len(tagged),

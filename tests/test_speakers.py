@@ -177,3 +177,27 @@ A. B. Rao: Costs.
 Sam Host: Thank you."""
     roles = [t.role for t in parse_call(text).turns]
     assert roles == ["moderator", "management", "moderator", "analyst", "management", "moderator"]
+
+
+def test_executive_missing_from_the_participant_list():
+    text = """MANAGEMENT: MR. A. B. RAO - CEO
+Moderator: Welcome.
+A. B. Rao: Good quarter.
+On Costs: these were flat.
+Moderator: The first question is from the line of Dev Mehta from Sample Securities.
+Dev Mehta: Why?
+Tara Iyer: Costs.
+Moderator: The next question is from Lina Roy.
+Lina Roy: And demand?
+Tara Iyer: Fine.
+Moderator: I hand the call over to Omar Khan for closing comments.
+Omar Khan: Thank you."""
+    roles = {t.speaker: t.role for t in parse_call(text).turns}
+    assert roles == {
+        "Moderator": "moderator",
+        "A. B. Rao": "management",
+        "Dev Mehta": "analyst",
+        "Tara Iyer": "management",
+        "Lina Roy": "analyst",
+        "Omar Khan": "management",
+    }

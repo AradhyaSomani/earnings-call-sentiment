@@ -12,6 +12,8 @@ LABEL = re.compile(
 )
 _MODERATOR = re.compile(r"\b(moderator|operator)\b|^host$", re.I)
 _ANONYMOUS_ANALYST = {"participant", "analyst", "unidentified analyst", "unidentified participant"}
+# "On Costs: ..." is a heading inside a speech.
+_HEADING = re.compile(r"^(on|in|for|the|our|and|but|so|now|coming|moving|key|as|to|with)\b", re.I)
 _NOT_SPEAKERS = {"note", "disclaimer", "date", "subject", "sub", "ref", "time", "management"}
 
 
@@ -28,6 +30,7 @@ _BULLET = re.compile(r"^\s*[−•▪➢\uf02d\uf0b7\uf0a7\uf0d8-]\s*")
 _BROKER = re.compile(
     r"\b(securities|broking|brokers?|research|equities|stock|capital markets|lilladher)\b", re.I
 )
+_HAND_BACK = re.compile(r"\bclosing (comment|remark)|\bhand (the )?(call|conference|over)", re.I)
 _CLOSING = re.compile(r"\bconclude|\bdisconnect\b", re.I)
 _ANALYST_LIST = re.compile(
     r"^\W*(analysts?|(conference call|external) participants)\b", re.I | re.M
@@ -136,6 +139,8 @@ def _split(text: str) -> tuple[str, list[Turn], int | None]:
             continue
         match = LABEL.match(line)
         label = match["label"] if match else None
+        if label and _HEADING.match(label):
+            label = None
         if label and label.lower() in _NOT_SPEAKERS:
             if label.lower() == "disclaimer" and turns and _CLOSING.search(turns[-1].text):
                 break
@@ -173,6 +178,7 @@ def parse_call(text: str) -> Call:
     named_moderator = re.search(r"^moderators?\s*:(.*)$", cover, re.I | re.M)
     moderator_line = f" {_key_text(named_moderator[1])} " if named_moderator else ""
     hosts = {_key(t.speaker) for t in turns[:qa_start]} if qa_start is not None else set()
+    roles: dict[str, str] = {}
     for i, turn in enumerate(turns):
         name = _key(turn.speaker)
         if _MODERATOR.search(turn.speaker) or f" {name} " in moderator_line:
@@ -184,8 +190,28 @@ def parse_call(text: str) -> Call:
         elif name in hosts or f" {name} " in listed:
             turn.role = "management"
         elif qa_start is not None:
-            turn.role = "analyst"
+            turn.role = roles.setdefault(name, _role_in_qa(turns, i, name))
     return Call(turns, qa_start)
+
+
+def _role_in_qa(turns: list[Turn], i: int, name: str) -> str:
+    """Role of someone first heard at turn i of the Q&A who is not on the participant list.
+
+    Moderators introduce analysts, so an analyst is named in the hand-over or is at least the
+    next to speak. Executives who join in to answer are neither.
+    """
+    moderated = [t for t in turns if _MODERATOR.search(t.speaker)]
+    if len(moderated) < 3:
+        return "analyst"  # nobody introduces speakers, so there is nothing to go on
+    tokens = {w for w in name.split() if len(w) > 2}
+    for t in moderated:
+        for m in re.finditer(r"\b(?:question|line of|next is|go to)\b(.{0,120})", t.text, re.I):
+            if tokens and tokens <= set(_key_text(m[1]).split()):
+                return "analyst"
+    previous = turns[i - 1]
+    if _MODERATOR.search(previous.speaker) and not _HAND_BACK.search(previous.text):
+        return "analyst"
+    return "management"
 
 
 def _hosted_by_broker(label: str, name: str, cover: str) -> bool:
