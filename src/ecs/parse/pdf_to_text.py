@@ -16,6 +16,10 @@ logging.getLogger("pdfminer").setLevel(logging.ERROR)
 MIN_CHARS = 50  # a page with less text than this is probably a scan
 _PAGE_NO = re.compile(r"^\W*(page\s*)?\d{1,3}(\s*(of|/)\s*\d{1,3})?\W*$", re.I)
 
+# Joined letters that Word's Calibri font leaves without a character, by glyph number.
+_JOINED = {"332": "ft", "414": "tf", "415": "ti", "425": "tt", "427": "tti", "431": "ff"}
+_GLYPH = re.compile(rf"\(cid:({'|'.join(_JOINED)})\)")
+
 
 @dataclass
 class Document:
@@ -87,5 +91,6 @@ def _ocr(page: pdfplumber.page.Page) -> str:
 
 
 def _document(pages: list[str]) -> Document:
+    pages = [_GLYPH.sub(lambda m: _JOINED[m[1]], p) for p in pages]
     empty = [i for i, p in enumerate(pages, 1) if len(p.strip()) < MIN_CHARS]
     return Document(clean_pages(pages), len(pages), empty, "\n".join(pages)[:4000])

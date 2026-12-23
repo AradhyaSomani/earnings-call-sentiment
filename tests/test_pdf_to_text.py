@@ -15,3 +15,8 @@ def test_opening_keeps_a_date_that_repeats_as_a_header():
     doc = _document(pages)
     assert "August 05, 2022" not in doc.text
     assert "August 05, 2022" in doc.opening
+
+
+def test_joined_letters_are_restored():
+    page = "A be(cid:425)er ques(cid:415)on on ge(cid:427)ng e(cid:431)orts a(cid:332)er tax"
+    assert _document([page]).text == "A better question on getting efforts after tax"
