@@ -71,4 +71,14 @@ def shares_today(results: pd.DataFrame, actions: pd.DataFrame) -> pd.Series:
         own = by_company.get(r.symbol)
         later = own.factor[own.ex_date > end] if own is not None else []
         out.append(r.shares_cr * prod(later))
-    return pd.Series(out, results.index, dtype=float)
+    return settle(pd.Series(out, results.index, dtype=float), results)
+
+
+def settle(shares: pd.Series, results: pd.DataFrame) -> pd.Series:
+    """Replace counts far from the company's median with the nearest quarter's. Some filings slip
+    a factor of ten or two; the largest real change, a merger, is below 1.7 times."""
+    ratio = shares / shares.groupby(results.symbol).transform("median")
+    good = shares.where(ratio.between(1 / 1.8, 1.8))
+    order = results.sort_values(KEYS).index
+    by_company = good.loc[order].groupby(results.symbol.loc[order])
+    return by_company.ffill().fillna(by_company.bfill()).reindex(results.index)

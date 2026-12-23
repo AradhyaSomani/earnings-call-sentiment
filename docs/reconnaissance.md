@@ -51,40 +51,53 @@ Of 1,600 company-quarters, 1,410 (88.1%) have a transcript filing on NSE.
 
 | Status | Company-quarters |
 | --- | --- |
-| Parsed, passes the automatic checks | 1,192 |
-| Filing is only a letter pointing to the company's website | 152 |
-| No Q&A found (Reliance and Jio Financial often publish the presentation only) | 24 |
-| Speaker roles uncertain | 15 |
-| Layout not recognised | 14 |
-| Scanned, needs OCR | 8 |
+| Usable: parsed and passes the automatic checks | 1,182 |
+| Filing is only a letter pointing to the company's website | 153 |
+| No Q&A found (Reliance and Jio Financial often publish the presentation only) | 22 |
+| Speaker roles uncertain | 17 |
+| Call is not about the quarter's results (a deal, or a yearly investor day) | 14 |
+| Layout not recognised | 12 |
 | Download failed | 4 |
+| Opening could not be read | 4 |
 | Repeats the company's earlier call (HDFC Life, FY25 Q3) | 1 |
+| Call for journalists only (ICICI Lombard, FY24 Q4) | 1 |
 
-That is 74.5% of all company-quarters and 84.5% of those with a filing; the target is 85% of all.
-Most of the 190 quarters without a filing belong to companies that publish no transcript on NSE,
-such as ITC and Bajaj Holdings.
+That is 73.9% of all company-quarters and 83.8% of those with a filing. The target was 85% of all,
+and going ahead with about 75% was agreed on 23 December. Most of the 190 quarters without a
+filing belong to companies that publish no transcript on NSE, such as ITC and Bajaj Holdings.
 
-199 of these transcripts came from company websites, through the link in the exchange letter or the
-investor pages in `config/investor_pages.csv`. Each is accepted only if its date, title or file name fits the quarter.
+About 200 of these transcripts came from company websites, through the link in the exchange letter
+or the investor pages in `config/investor_pages.csv`. Each is accepted only if its date, title or
+file name fits the quarter.
 
-The automatic check asks that management speaks at least 40% of the words, that analysts speak, and
-that at least five answers are found. It does not replace the 30-transcript hand check.
+### Check against the PDFs
 
-Known problems to fix before Phase 3:
+Two samples of 30 calls were compared with their PDFs: who speaks, in which role, where the Q&A
+starts, and how many of the PDF's words are kept. The first sample exposed several faults, which
+were fixed. In the second, fresh sample about 20 of 3,100 turns were wrong (99% right, against a
+target of 95%), nearly all from press calls filed in the same PDF, which are now removed. The
+checked roles of 58 calls are kept in `tests/fixtures/hand_checked_speakers.csv`.
+
+### Call times
+
+Transcripts rarely state the time, so it is read from the notice filed before the call: 843 of
+1,182 calls (71%) have one. The rest use the next trading day. A time more than 90 minutes before
+the results reached the exchange is taken for another event.
+
+### Known limits
 
 - **Demergers:** NSE lists nine in the price period. Yahoo's scaling is kept where it leaves a
   plausible move; Tata Motors, Vedanta and Motherson are rescaled to NSE's opening auction price
   instead. Trent's bonus was scaled back to January 2026 only, and is corrected in
-  `config/price_corrections.csv`. Event windows must leave out the ex-dates in
+  `config/price_corrections.csv`. Event windows leave out the ex-dates in
   `data/interim/demergers.csv`, because the return on those days isn't really known.
 - **ICICI Prudential Life:** NSE lists no announcements under `ICICIPRULI` and Yahoo has prices only
-  from July 2026. Its history is probably under another symbol.
+  from July 2026.
 - **No Yahoo prices** for HDFC Ltd, Mindtree and Piramal Enterprises, which have merged or delisted.
 - **Joint calls:** ACC and Ambuja Cements held shared calls, so some of their transcripts are the
   same text and are not independent observations.
 - **Sites that refuse downloads:** Apollo Hospitals, Dr. Reddy's, Hindustan Unilever, Bajaj Finserv
-  and IndusInd Bank. Their missing transcripts have to be saved by hand, or left out.
+  and IndusInd Bank. Their missing transcripts are left out.
+- **Insurers' results** are filed in a different format, so most have no growth figures.
 - **Speaker roles** are checked against each speaker's other calls (`parse/reconcile.py`). An analyst
   misread in three or more calls of one company is not caught.
-- **ICICI Bank** files contain a media call as well as the analyst call, and the two are not yet
-  separated. Others may do the same.

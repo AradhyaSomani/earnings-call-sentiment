@@ -31,6 +31,7 @@ class Embedder:
         self.batch_size, self.max_tokens = batch_size, max_tokens
 
     @torch.inference_mode()
+    @torch.autocast("cpu", torch.bfloat16)
     def embed(self, texts: list[str]) -> torch.Tensor:
         """One unit vector per text."""
         order = sorted(range(len(texts)), key=lambda i: len(texts[i]))
@@ -46,7 +47,7 @@ class Embedder:
             )
             hidden = self.model(**tokens).last_hidden_state
             mask = tokens["attention_mask"].unsqueeze(-1)
-            mean = (hidden * mask).sum(1) / mask.sum(1)
+            mean = (hidden.float() * mask).sum(1) / mask.sum(1)
             for i, vector in zip(batch, torch.nn.functional.normalize(mean), strict=True):
                 out[i] = vector
         return torch.stack(out)

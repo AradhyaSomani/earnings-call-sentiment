@@ -105,3 +105,16 @@ def test_demerger_day_has_no_return():
     returns = return_table(prices, "I")
     returns = without(returns, pd.DataFrame({"ticker": ["A"], "ex_date": [days[1]]}))
     assert np.isnan(returns.A.iloc[1]) and returns.A.iloc[2] == pytest.approx(0.2)
+
+
+def test_a_slipped_share_count_takes_the_quarter_before():
+    results = pd.DataFrame(
+        {
+            "symbol": "A",
+            "fiscal_year": 2024,
+            "fiscal_quarter": [1, 2, 3, 4],
+            "shares_cr": [10, 100, 11, 11],
+        }
+    )
+    none = pd.DataFrame(columns=["symbol", "ex_date", "subject", "kind"])
+    assert shares_today(results, none).tolist() == [10, 10, 11, 11]

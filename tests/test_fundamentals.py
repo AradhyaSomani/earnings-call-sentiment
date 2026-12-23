@@ -6,6 +6,7 @@ from ecs.ingest.fundamentals import (
     parse_listing,
     read_xbrl,
     to_compare,
+    without_wrong_units,
     year_on_year,
 )
 
@@ -65,3 +66,17 @@ def test_only_the_filings_worth_comparing_are_read():
     needed = to_compare(filings, wanted)
     assert needed[needed.symbol == "X"].consolidated.tolist() == [False, False]
     assert needed[needed.symbol == "Y"].consolidated.tolist() == [True, True]
+
+
+def test_figures_in_the_wrong_unit_are_blanked():
+    results = pd.DataFrame(
+        {
+            "symbol": "X",
+            "consolidated": True,
+            "revenue_cr": [100.0, 110, 1.2, 120],
+            "net_profit_cr": [10.0, 11, 0.12, 12],
+        }
+    )
+    out = without_wrong_units(results)
+    assert out.revenue_cr.isna().tolist() == [False, False, True, False]
+    assert out.net_profit_cr.isna().tolist() == [False, False, True, False]

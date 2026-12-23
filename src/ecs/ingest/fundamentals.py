@@ -22,6 +22,7 @@ INTEGRATED = SITE + (
 )
 KEYS = ["symbol", "fiscal_year", "fiscal_quarter"]
 CRORE = 1e7
+WRONG_UNIT = 20  # times the company's usual revenue: no real quarter here comes near it
 # First tag present wins. Banks report "Income", which includes other income, and no revenue line.
 REVENUE = ("RevenueFromOperations", "Income", "TotalIncome")
 PROFIT = (
@@ -107,6 +108,15 @@ def read_xbrl(body: bytes) -> dict[str, float | None]:
     }
 
 
+def without_wrong_units(results: pd.DataFrame) -> pd.DataFrame:
+    """Blank the figures of a few filings that state crores or lakhs where rupees belong."""
+    usual = results.groupby(["symbol", "consolidated"]).revenue_cr.transform("median")
+    wrong = ~(results.revenue_cr / usual).fillna(1).between(1 / WRONG_UNIT, WRONG_UNIT)
+    out = results.copy()
+    out.loc[wrong, ["revenue_cr", "net_profit_cr"]] = None
+    return out
+
+
 def growth(now: pd.Series, before: pd.Series) -> pd.Series:
     """Year-on-year change over the size of last year's figure, so a loss turned into a profit
     counts as growth."""
@@ -155,7 +165,7 @@ def main() -> None:
     print(f"{len(filings)} results to read")
     figures = [read_xbrl(fetcher.get(u, starts_with=b"<") or b"") for u in filings.url]
     results = pd.concat([filings, pd.DataFrame(figures)], axis=1)
-    table = year_on_year(results).merge(wanted, on=KEYS)
+    table = year_on_year(without_wrong_units(results)).merge(wanted, on=KEYS)
     # The announcement that carried the results came before the figures file.
     released = pd.read_parquet(path("interim") / "results_released.parquet")
     table = table.merge(released, on=KEYS, how="left")
