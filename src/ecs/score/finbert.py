@@ -29,7 +29,10 @@ class FinBERT:
             print(f"{cut} of {len(sentences)} sentences cut at {self.max_tokens} tokens")
         order = sorted(range(len(sentences)), key=lengths.__getitem__)  # so batches pad little
         parts = []
-        with torch.inference_mode(), torch.autocast(self.device, torch.bfloat16):
+        # Half precision only on a GPU: on some processors PyTorch's CPU version of it gave every
+        # sentence nearly the same score, depending on which libraries were loaded first.
+        gpu = self.device == "cuda"
+        with torch.inference_mode(), torch.autocast(self.device, torch.bfloat16, enabled=gpu):
             for start in range(0, len(order), self.batch_size):
                 batch = self.tokenizer(
                     [sentences[i] for i in order[start : start + self.batch_size]],
