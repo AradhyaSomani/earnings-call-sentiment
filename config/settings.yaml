@@ -41,3 +41,8 @@ scorers:
   lm_dictionary:
     master_dictionary: data/raw/lm/master_dictionary.csv
     negation_window: 3
+  finbert:
+    model: ProsusAI/finbert
+    revision: 0bc2ac10dda6929bcb1f77ccc43c7ec5c424f031
+    batch_size: 64
+    max_tokens: 128

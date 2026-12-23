@@ -46,6 +46,10 @@ def build(name: str) -> Scorer:
     if name == "lm_dictionary":
         words = load_word_lists(ROOT / options["master_dictionary"])
         return LMDictionary(words, options["negation_window"])
+    if name == "finbert":
+        from ecs.score.finbert import FinBERT  # needs torch, which the rest does without
+
+        return FinBERT(**options)
     raise ValueError(f"unknown scorer: {name}")
 
 
