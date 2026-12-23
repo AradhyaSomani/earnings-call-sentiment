@@ -1,6 +1,7 @@
 import pandas as pd
 
 from ecs.app.text import tinted
+from ecs.config import ROOT
 
 
 def turn(text: str, label: str, score: float, seq: int = 1) -> dict:
@@ -28,3 +29,11 @@ def test_only_sentences_with_a_tone_are_tinted_and_turns_stay_apart():
     html = tinted(rows)
     assert html.count("<span") == 2 and html.count("<p>") == 2
     assert "Fine.</span>" not in html
+
+
+def test_the_public_copy_holds_no_transcript_text():
+    files = list((ROOT / "demo" / "data").rglob("*.parquet"))
+    assert files
+    for file in files:
+        columns = set(pd.read_parquet(file).columns)
+        assert not columns & {"text", "speaker", "key"}, file

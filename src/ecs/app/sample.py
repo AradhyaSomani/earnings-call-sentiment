@@ -1,7 +1,7 @@
 """Copy what the demo needs into a small folder, without any transcript text:
 
-    python -m ecs.app.sample demo
-    ECS_APP_DATA=demo streamlit run src/ecs/app/main.py
+    python -m ecs.app.sample demo/data
+    streamlit run demo/streamlit_app.py
 
 The transcripts belong to the companies, so a public copy of the demo links to them instead.
 """

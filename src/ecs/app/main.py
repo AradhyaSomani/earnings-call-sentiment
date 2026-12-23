@@ -286,9 +286,11 @@ def main() -> None:
         st.Page(results_page, title="The finding", icon=":material/insights:", default=True),
         st.Page(company_page, title="Company", icon=":material/apartment:"),
         st.Page(transcript_page, title="Transcript", icon=":material/article:"),
-        st.Page(upload_page, title="Score a new call", icon=":material/upload_file:"),
     ]
+    if data.has_text():  # the public copy has no model to score with
+        pages.append(st.Page(upload_page, title="Score a new call", icon=":material/upload_file:"))
     st.navigation(pages).run()
 
 
-main()
+if __name__ == "__main__":
+    main()
