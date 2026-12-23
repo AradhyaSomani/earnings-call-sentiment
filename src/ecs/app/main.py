@@ -52,7 +52,7 @@ def results_page() -> None:
     own = effects[effects.scorer == scorer].set_index("sample").bps
     sharpe = tests[tests.scorer == scorer].set_index("sample").sharpe
     one, two, three = st.columns(3)
-    one.metric("Two-day reaction, FY23 to FY25", f"{own['FY23 to FY25'] / 100:+.1f}%")
+    one.metric("Two-day reaction, FY23–25", f"{own['FY23 to FY25'] / 100:+.1f}%")
     one.caption("Extra return when tone rises by one standard deviation, measured by the word list")
     if "FY26" in own:
         two.metric("The same in FY26", f"{own['FY26'] / 100:+.1f}%")
@@ -190,13 +190,13 @@ def section_metrics(table: pd.DataFrame) -> None:
         }.items(),
         strict=True,
     ):
-        column.metric(f"Net tone, {title.lower()}", f"{by[section]:+.2f}" if section in by else "–")
+        column.metric(f"Tone, {title.lower()}", f"{by[section]:+.2f}" if section in by else "–")
 
 
 def transcript_page() -> None:
     st.title("Inside one call")
     calls = data.calls()
-    left, middle, right = st.columns([3, 1, 2])
+    left, middle, right = st.columns([5, 3, 4])
     with left:
         symbol = pick_company(calls)
     own = calls[calls.symbol == symbol].set_index("call_id")
