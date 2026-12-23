@@ -287,3 +287,23 @@ Thank you.
         ("Pavan Agarwal", "management"),
         ("Probal Sen", "analyst"),
     ]
+
+
+def test_missing_colon_after_a_known_speaker():
+    text = """Moderator: Welcome to the call.
+Asha Rao: Good evening.
+Moderator Thank you. The first question is from Vikram Shah.
+Vikram Shah: How were margins?
+Asha Rao: They rose, as our chief executive
+Asha Rao Said they would.
+Moderator: That was the last question.
+"""
+    turns = parse_call(text).turns
+    assert [t.role for t in turns] == [
+        "moderator",
+        "management",
+        "moderator",
+        "analyst",
+        "management",
+        "moderator",
+    ]

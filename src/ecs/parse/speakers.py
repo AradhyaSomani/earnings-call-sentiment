@@ -248,10 +248,31 @@ def _split(text: str) -> tuple[str, list[Turn], int | None]:
     return "\n".join(cover), turns, qa_heading
 
 
+def _restore_colons(text: str) -> str:
+    """Add the colon a transcriber left out: 'Moderator The next question is ...'.
+
+    Only for speakers labelled with a colon at least twice, at the start of a sentence.
+    """
+    lines = [ln.strip() for ln in text.splitlines()]
+    labels = Counter(m["label"] for ln in lines if (m := LABEL.match(ln)))
+    known = [x for x, n in labels.items() if n > 1 and (" " in x or _MODERATOR.search(x))]
+    if not any(_MODERATOR.search(label) for label in known):
+        return text
+    names = "|".join(re.escape(x) for x in sorted(known, key=len, reverse=True))
+    bare = re.compile(rf"^({names}) (?=[A-Z][\w'’,.]* )")
+    openings = (i for i, ln in enumerate(lines) if re.match(r"(moderator|operator)\s*:", ln, re.I))
+    first = next(openings, len(lines))
+    for i in range(first + 1, len(lines)):
+        if re.search(r"[.?!:\d]$", lines[i - 1]) and not LABEL.match(lines[i]):
+            lines[i] = bare.sub(r"\1: ", lines[i])
+    return "\n".join(lines)
+
+
 def _normalise_layout(text: str) -> str:
     """Rewrite every known layout as 'Name: text' lines. Each step leaves other layouts alone."""
     text = _label_titled_lines(_tidy_labels(_normalise_bullets(text)))
-    return _label_name_and_firm(_label_participants(_label_standalone_names(text)))
+    text = _label_name_and_firm(_label_participants(_label_standalone_names(text)))
+    return _restore_colons(text)
 
 
 def parse_call(text: str) -> Call:
