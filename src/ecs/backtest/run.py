@@ -9,7 +9,7 @@ import pandas as pd
 import statsmodels.api as sm
 
 from ecs.backtest.portfolio import YEAR, metrics, sides, simulate, trim, weights
-from ecs.config import ROOT, path, settings
+from ecs.config import ROOT, path, save_result, settings
 from ecs.events.panel import sample_years
 from ecs.events.results import KEYS, SIGN, family
 from ecs.events.returns import return_table, without
@@ -116,9 +116,9 @@ def main() -> None:
             industries.append(part.rename("points").reset_index().assign(**name))
     target = folder / "results"
     table = pd.DataFrame(rows)
-    table.to_parquet(target / f"backtests_{sample}.parquet", index=False)
-    pd.concat(curves).to_parquet(target / f"backtest_daily_{sample}.parquet", index=False)
-    pd.concat(industries).to_parquet(target / f"backtest_industry_{sample}.parquet", index=False)
+    save_result(table, target / f"backtests_{sample}.parquet")
+    save_result(pd.concat(curves), target / f"backtest_daily_{sample}.parquet")
+    save_result(pd.concat(industries), target / f"backtest_industry_{sample}.parquet")
     shown = ["scorer", "signal", "strategy", "ann_return", "ann_vol", "gross_sharpe", "sharpe"]
     shown += ["max_drawdown", "ann_turnover", "exposure", "alpha", "alpha_t", "beta", "longs"]
     shown += ["shorts"]

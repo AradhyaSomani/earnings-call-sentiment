@@ -25,7 +25,7 @@ from ecs.backtest.run import (
     with_filing,
     with_signal,
 )
-from ecs.config import ROOT, path, settings
+from ecs.config import ROOT, path, save_result, settings
 from ecs.events.panel import sample_years
 from ecs.ingest.universe import load_membership
 
@@ -187,10 +187,8 @@ def main() -> None:
     nifty = index.loc[curves[0].trade_date.min() : curves[0].trade_date.max()]
     rows.append({"strategy": "nifty50", "cost_bps": 0, **metrics(nifty)})
     table = pd.DataFrame(rows)
-    table.to_parquet(folder / "results" / f"optimiser_{sample}.parquet", index=False)
-    pd.concat(curves).to_parquet(
-        folder / "results" / f"optimiser_daily_{sample}.parquet", index=False
-    )
+    save_result(table, folder / "results" / f"optimiser_{sample}.parquet")
+    save_result(pd.concat(curves), folder / "results" / f"optimiser_daily_{sample}.parquet")
     print(table[table.cost_bps.isin([0, MAIN_COST])].round(3).to_string(index=False))
 
 

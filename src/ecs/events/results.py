@@ -7,7 +7,7 @@ import sys
 
 import pandas as pd
 
-from ecs.config import path
+from ecs.config import path, save_result
 from ecs.events.panel import sample_years
 from ecs.events.regress import effect, fama_macbeth, fit, holm, shuffled
 from ecs.score.features import SIGNALS, standardise
@@ -179,7 +179,7 @@ def main() -> None:
     target = folder / "results"
     target.mkdir(exist_ok=True)
     for name, table in tables.items():
-        table.to_parquet(target / f"{name}_{sample}.parquet", index=False)
+        save_result(table, target / f"{name}_{sample}.parquet")
     print(tables["main"].round(3).to_string(index=False))
 
 

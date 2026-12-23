@@ -10,7 +10,7 @@ import sys
 import numpy as np
 import pandas as pd
 
-from ecs.config import ROOT, path, settings
+from ecs.config import ROOT, path, save_result, settings
 from ecs.events.dates import KEYS, add_day0, overlaps, shares_today
 from ecs.events.returns import return_table, study, without
 from ecs.ingest.calendar import CLOSE, TradingCalendar
@@ -132,8 +132,8 @@ def main() -> None:
     table["industry"] = table.symbol.map(companies.set_index("symbol").industry)
     table["lender"] = table.symbol.isin(settings()["lenders"])
 
-    table.to_parquet(processed / f"events_{sample}.parquet", index=False)
-    paths.to_parquet(processed / f"abnormal_returns_{sample}.parquet", index=False)
+    save_result(table, processed / f"events_{sample}.parquet")
+    save_result(paths, processed / f"abnormal_returns_{sample}.parquet")
     print(f"{len(table)} events, {table.reason.isna().sum()} usable")
     print(table.reason.value_counts().to_string())
     print(f"call time known for {table.call_time_known.mean():.0%}")

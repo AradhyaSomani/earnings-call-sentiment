@@ -12,7 +12,7 @@ import sys
 import numpy as np
 import pandas as pd
 
-from ecs.config import path
+from ecs.config import path, save_result
 from ecs.events.panel import sample_years
 from ecs.events.regress import CONTROLS, GROWTH
 from ecs.events.results import WINDOWS, family, joined
@@ -76,7 +76,7 @@ def main() -> None:
             found = gain(pd.concat(left))
             rows.append({"scorer": scorer, "signal": signal, "window": window, **found})
     table = pd.DataFrame(rows)
-    table.to_parquet(folder / "results" / f"out_of_sample_{sample}.parquet", index=False)
+    save_result(table, folder / "results" / f"out_of_sample_{sample}.parquet")
     print(table.round(4).to_string(index=False))
 
 
