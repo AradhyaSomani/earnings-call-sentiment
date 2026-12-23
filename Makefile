@@ -1,6 +1,6 @@
-.PHONY: install test lint data score events backtest holdout app all
+.PHONY: install test lint data score events backtest holdout db api app all
 install:
-	pip install -e ".[dev,study]"
+	pip install -r requirements.txt -e .
 test:
 	pytest -q
 lint:
@@ -42,7 +42,10 @@ holdout:  # refused without the holdout-frozen tag
 	python -m ecs.backtest.run --holdout
 	python -m ecs.backtest.optimiser --holdout
 	python -m ecs.backtest.holdout_report
-# This stage is built in a later phase and fails loudly until then.
+db:  # needs a database: createdb ecs
+	python -m ecs.db.load $${ECS_DATABASE_URL:-postgresql:///ecs}
+api: db
+	uvicorn ecs.api.main:app
 app:
-	@echo "'$@' is not built yet" && exit 1
-all: data score events backtest
+	streamlit run src/ecs/app/main.py --server.address localhost
+all: data score events backtest holdout
