@@ -1,13 +1,18 @@
 """Extract text from transcript PDFs and strip repeated headers, footers and page numbers."""
 
 import json
+import logging
+import os
 import re
 from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 
 import pdfplumber
+import pytesseract
 
+os.environ.setdefault("OMP_THREAD_LIMIT", "1")  # Tesseract's threads fight the parser's processes
+logging.getLogger("pdfminer").setLevel(logging.ERROR)
 MIN_CHARS = 50  # a page with less text than this is probably a scan
 _PAGE_NO = re.compile(r"^\W*(page\s*)?\d{1,3}(\s*(of|/)\s*\d{1,3})?\W*$", re.I)
 
@@ -57,9 +62,28 @@ def extract(pdf: Path) -> Document:
     return _document(_pages(pdf))
 
 
+def _words_run_together(text: str) -> bool:
+    words = text.split()
+    return sum(len(w) > 18 and w.isalpha() for w in words) > 0.004 * len(words)
+
+
 def _pages(pdf: Path) -> list[str]:
     with pdfplumber.open(pdf) as doc:
-        return [page.extract_text() or "" for page in doc.pages]
+        pages = [page.extract_text() or "" for page in doc.pages]
+        if _words_run_together(" ".join(pages)):  # narrow spaces need a tighter setting
+            pages = [page.extract_text(x_tolerance=1.5) or "" for page in doc.pages]
+        for i, page in enumerate(doc.pages):
+            if len(pages[i].strip()) < MIN_CHARS and page.images:
+                pages[i] = _ocr(page)
+    return pages
+
+
+def _ocr(page: pdfplumber.page.Page) -> str:
+    """Read a scanned page; without Tesseract installed it stays empty and is counted as such."""
+    try:
+        return pytesseract.image_to_string(page.to_image(resolution=200).original)
+    except pytesseract.TesseractNotFoundError:
+        return ""
 
 
 def _document(pages: list[str]) -> Document:
