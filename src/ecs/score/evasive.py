@@ -31,7 +31,6 @@ class Embedder:
         self.batch_size, self.max_tokens = batch_size, max_tokens
 
     @torch.inference_mode()
-    @torch.autocast("cpu", torch.bfloat16)
     def embed(self, texts: list[str]) -> torch.Tensor:
         """One unit vector per text."""
         order = sorted(range(len(texts)), key=lambda i: len(texts[i]))
