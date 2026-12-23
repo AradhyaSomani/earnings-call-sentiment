@@ -155,9 +155,10 @@ Each year was predicted from the other two (`ecs.events.out_of_sample`). Change 
 and 1. Over days 2 to 20 it explains nothing with any model. On FY26 the same measure decides whether
 a language model beats the word list.
 
-## Proposed settings for FY26
+## Settings for FY26
 
-To be fixed by the `holdout-frozen` tag, after which FY26 is run once and reported whatever it shows:
+Fixed by the commit tagged `holdout-frozen`, after which FY26 is run once and reported whatever it
+shows:
 
 | Setting | Value | Why |
 | --- | --- | --- |

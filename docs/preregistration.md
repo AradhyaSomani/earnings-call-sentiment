@@ -95,3 +95,19 @@ Written before any return was compared with a score.
   quarters, which is stricter than the normal distribution.
 - **Demergers.** An event whose windows contain a demerger date is dropped, because the return on
   that day is not really known.
+
+### 23 December 2026: settings for FY26
+
+Written after the FY23 to FY25 results and before any FY26 score was compared with a return. The
+commit tagged `holdout-frozen` holds these settings and the code that runs them.
+
+- **Main signal:** change in tone, scored by the dictionary. It had the strongest result in the event
+  study. Its backtest was the weakest of the three models, so the choice does not follow the backtest.
+- **Portfolio:** long the top fifth and short the bottom fifth of the calls of the past 90 days,
+  entry at the close of day +1, 20 sessions, at most 5% in a name, 15 basis points per trade.
+- **It passes** if the net Sharpe ratio is above 0.5.
+- **Question 3** compares FinBERT and Qwen3-4B with the dictionary on the same signal, by Sharpe ratio
+  and by the share of the unexplained return in FY26 that the signal explains with coefficients from
+  FY23 to FY25.
+- The 26 tests are repeated on FY26 with their own Holm correction. With only four quarters, errors
+  clustered by quarter are rough, so the size of an effect says more than its p-value.
