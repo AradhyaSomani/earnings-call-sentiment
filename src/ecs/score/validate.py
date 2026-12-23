@@ -3,7 +3,7 @@
 import pandas as pd
 
 from ecs.config import ROOT, path, settings
-from ecs.score.run import store_of
+from ecs.score.run import BY_PASSAGE, labelled_store, store_of
 
 LABELS = ["positive", "negative", "neutral"]
 KEYS = ["symbol", "fiscal_year", "fiscal_quarter"]
@@ -46,6 +46,8 @@ def main() -> None:
     scores = {s.stem: pd.read_parquet(s) for s in sorted(store_of("x").parent.glob("*.parquet"))}
     rows = {"always_neutral": agreement(labelled.label, pd.Series("neutral", labelled.index))}
     for name, table in scores.items():
+        if name in BY_PASSAGE:  # the labels are for single sentences
+            table = pd.read_parquet(labelled_store(name))
         both = labelled.merge(table[["key", "label"]], on="key", suffixes=("", "_model"))
         rows[name] = agreement(both.label, both.label_model)
     print(pd.DataFrame(rows).T.round(3).to_string(), "\n")

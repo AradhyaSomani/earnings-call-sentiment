@@ -6,7 +6,7 @@ Nothing here looks at returns, so FY26 calls are included.
 import pandas as pd
 
 from ecs.config import path
-from ecs.score.run import store_of, text_key
+from ecs.score.run import scored_text, store_of, text_key
 
 KEYS = ["symbol", "fiscal_year", "fiscal_quarter"]
 SIGNALS = ["net_tone", "qa_gap", "tone_change_qoq", "analyst_neg_share", "uncertainty_ratio"]
@@ -89,12 +89,12 @@ def main() -> None:
     sentences = pd.read_parquet(folder / "sentences.parquet").merge(
         turns, on=["call_id", "turn_seq"]
     )
-    sentences["key"] = text_key(sentences.text)
 
     tables = []
     for store in sorted(store_of("x").parent.glob("*.parquet")):
         scores = pd.read_parquet(store)
-        rows = sentences.merge(scores, on="key")
+        keys = text_key(scored_text(store.stem, sentences))
+        rows = sentences.assign(key=keys).merge(scores, on="key")
         if len(rows) < len(sentences):
             print(f"{store.stem}: {len(sentences) - len(rows)} sentences not scored, left out")
             continue
