@@ -14,8 +14,10 @@ def test_xbrl_uses_the_quarter_and_skips_unused_lines():
     body = b"""<a:RevenueFromOperations contextRef="OneD">0.00</a:RevenueFromOperations>
     <a:Income contextRef="OneD" unitRef="INR">20000000</a:Income>
     <a:Income contextRef="FourD" unitRef="INR">90000000</a:Income>
-    <a:ProfitLossForPeriod contextRef="OneD" unitRef="INR">-5000000</a:ProfitLossForPeriod>"""
-    assert read_xbrl(body) == {"revenue_cr": 2.0, "net_profit_cr": -0.5}
+    <a:ProfitLossForPeriod contextRef="OneD" unitRef="INR">-5000000</a:ProfitLossForPeriod>
+    <a:PaidUpValueOfEquityShareCapital contextRef="OneD">40000000</a:Paid>
+    <a:FaceValueOfEquityShareCapital contextRef="OneD">2</a:Face>"""
+    assert read_xbrl(body) == {"revenue_cr": 2.0, "net_profit_cr": -0.5, "shares_cr": 2.0}
 
 
 def test_both_listings_share_one_shape_and_the_first_filing_wins():

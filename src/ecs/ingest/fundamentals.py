@@ -85,7 +85,7 @@ def to_compare(filings: pd.DataFrame, wanted: pd.DataFrame) -> pd.DataFrame:
 
 
 def read_xbrl(body: bytes) -> dict[str, float | None]:
-    """Revenue and net profit of the quarter itself, in crore rupees."""
+    """Revenue and net profit of the quarter itself, in crore rupees, and crores of shares."""
     text = body.decode("utf-8", "ignore")
     facts = {
         name: float(value)
@@ -98,7 +98,13 @@ def read_xbrl(body: bytes) -> dict[str, float | None]:
         # An unused line is filed as zero.
         return next((facts[n] / CRORE for n in names if facts.get(n)), None)
 
-    return {"revenue_cr": pick(REVENUE), "net_profit_cr": pick(PROFIT)}
+    paid_up = facts.get("PaidUpValueOfEquityShareCapital")
+    face = facts.get("FaceValueOfEquityShareCapital")
+    return {
+        "revenue_cr": pick(REVENUE),
+        "net_profit_cr": pick(PROFIT),
+        "shares_cr": paid_up / face / CRORE if paid_up and face else None,
+    }
 
 
 def growth(now: pd.Series, before: pd.Series) -> pd.Series:
@@ -118,6 +124,7 @@ def year_on_year(results: pd.DataFrame) -> pd.DataFrame:
     both["complete"] = both.revenue_yoy.notna() & both.profit_yoy.notna()
     both = both.sort_values(["complete", "consolidated"], ascending=False).drop_duplicates(KEYS)
     columns = [*KEYS, "consolidated", "revenue_cr", "net_profit_cr", "revenue_yoy", "profit_yoy"]
+    columns += ["shares_cr"] if "shares_cr" in both else []
     return both[[*columns, "announced_at"]].sort_values(KEYS, ignore_index=True)
 
 
