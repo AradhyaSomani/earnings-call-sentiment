@@ -97,6 +97,19 @@ def fits_quarter(filings: pd.DataFrame) -> pd.Series:
     return filings.call_date.notna() | pd.Series(named, index=filings.index)
 
 
+def repeats(calls: pd.DataFrame) -> pd.Series:
+    """Calls with the same words as an earlier call of the same company: a wrong upload.
+
+    ACC and Ambuja Cements hold joint calls, so two companies may share a transcript.
+    """
+    words = [
+        hash(" ".join(t["text"] for t in turns)) if isinstance(turns, list) and turns else -i - 1
+        for i, turns in enumerate(calls.turns)
+    ]
+    same = calls.assign(words=words).sort_values("filed_at").duplicated(["symbol", "words"])
+    return same.reindex(calls.index)
+
+
 def main() -> None:
     filings = pd.read_parquet(path("interim") / "transcript_filings.parquet")
     filings["file"] = [str(Path(pdf_name(u)).with_suffix(".pdf")) for u in filings.url]
@@ -124,6 +137,7 @@ def main() -> None:
     filings.loc[wrong, "status"] = "date_mismatch"
 
     calls = best_filing(filings).reset_index(names="call_id")
+    calls.loc[repeats(calls), "status"] = "repeats_earlier_call"
     good = calls[calls.status == "ok"]
     turns = pd.DataFrame([{"call_id": c.call_id, **t} for c in good.itertuples() for t in c.turns])
     sentences = pd.DataFrame(
