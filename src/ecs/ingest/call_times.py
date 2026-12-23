@@ -24,10 +24,10 @@ _TIME = re.compile(
     r"|\b(?P<h24>\d{1,2})\s?[:.]\s?(?P<m24>[0-5]\d)\s*(?:hrs|hours|\(?IST)",
     re.I,
 )
-_FOREIGN = re.compile(
-    r"\b(singapore|hong ?kong|london|new york|usa|uk|us|sgt|hkt|gmt|bst|edt)\b", re.I
-)
+_CITY = re.compile(r"\b(singapore|hong ?kong|london|new york|tokyo|usa|uk|us)\b", re.I)
+_ZONE = re.compile(r"\W*\(?(sgt|hkt|gmt|bst|edt|est|et|jst)\b", re.I)  # written after the time
 LEAD = pd.Timedelta(days=30)
+EARLY = pd.Timedelta(minutes=90)  # a release can reach the exchange late, but not later than this
 MOST_NOTICES = 4  # per call, latest first: an update replaces the time given earlier
 
 
@@ -47,9 +47,8 @@ def notices(announcements: pd.DataFrame) -> pd.DataFrame:
 def _clock(match: re.Match) -> time | None:
     if match["half"]:
         hour, minute = int(match["h"]), int(match["m"] or 0)
-        if not 1 <= hour <= 12:
-            return None
-        hour = hour % 12 + (12 if match["half"].lower() == "p" else 0)
+        if hour <= 12:  # some write "19:30 PM"
+            hour = hour % 12 + (12 if match["half"].lower() == "p" else 0)
     else:
         hour, minute = int(match["h24"]), int(match["m24"])
     # Calls for Indian investors; anything else is another city's time or a dial-in detail.
@@ -70,25 +69,31 @@ def _dates(text: str) -> list[tuple[int, int, pd.Timestamp]]:
     return found
 
 
-def start_time(text: str, day: pd.Timestamp) -> time | None:
+def start_time(text: str, day: pd.Timestamp, released: pd.Timestamp | None = None) -> time | None:
     """The first Indian time after the call's date in the notice, before any other date; failing
-    that, one just before the date."""
+    that, one just before the date. A time well before the results came out is some other event."""
     text = re.sub(r"\s+", " ", text)
     dates = _dates(text)
     for begin, end, _ in (d for d in dates if d[2] == day):
         until = min([d[0] for d in dates if d[0] > end and d[2] != day] + [end + 250])
         for start, stop in ((end, until), (max(0, begin - 80), begin)):
             for t in _TIME.finditer(text, start, stop):
-                foreign = _FOREIGN.search(text[max(start, t.start() - 25) : t.end() + 5])
-                if not foreign and (clock := _clock(t)):
+                near = text[max(start, t.start() - 25) : t.end() + 5]
+                foreign = _CITY.search(near) or _ZONE.match(text, t.end())
+                if foreign or not (clock := _clock(t)):
+                    continue
+                at = pd.Timestamp.combine(day.date(), clock)
+                if pd.isna(released) or at > released - EARLY:
                     return clock
     return None
 
 
-def announced_start(text: str, first: pd.Timestamp, last: pd.Timestamp) -> pd.Timestamp | None:
+def announced_start(
+    text: str, first: pd.Timestamp, last: pd.Timestamp, released: pd.Timestamp | None = None
+) -> pd.Timestamp | None:
     """The start of a call between two days, for transcripts that don't state their date."""
     for day in pd.date_range(first.normalize(), last.normalize()):
-        if clock := start_time(text, day):
+        if clock := start_time(text, day, released):
             return pd.Timestamp.combine(day.date(), clock)
     return None
 
@@ -126,8 +131,10 @@ def main() -> None:
             if pd.isna(first):
                 continue
             for note in candidates(last, notes).itertuples():
-                at = announced_start(note.text, first, last)
-                at = at or announced_start(_read(fetcher, note.url, folder), first, last)
+                at = announced_start(note.text, first, last, call.released_at)
+                at = at or announced_start(
+                    _read(fetcher, note.url, folder), first, last, call.released_at
+                )
                 if at:
                     rows.append([*(getattr(call, k) for k in KEYS), at, note.url])
                     break
