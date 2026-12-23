@@ -15,16 +15,51 @@ reported numbers already explain?
 
 ![Returns around calls whose tone rose or fell most](docs/img/tone_change_paths.png)
 
+## The result in one table
+
+| Calls from | Model | Two-day reaction | Strategy's yearly return | Sharpe ratio |
+| --- | --- | --- | --- | --- |
+| FY23 to FY25 | Word list (main) | +0.80% | -2.6% | -0.59 |
+| FY23 to FY25 | FinBERT | +0.59% | -1.7% | -0.36 |
+| FY23 to FY25 | Qwen3-4B | +0.78% | +0.1% | 0.04 |
+| FY26 | Word list (main) | +0.80% | -1.8% | -0.44 |
+| FY26 | FinBERT | +0.65% | +2.4% | 0.70 |
+| FY26 | Qwen3-4B | +0.45% | +3.5% | 0.95 |
+
+The reaction is the extra return over the day of the call and the next, for a rise in tone of one
+standard deviation. The strategy trades after that, with 15 basis points of costs per trade. The
+word list was chosen as the main model before FY26 was opened.
+
+## The demo
+
 ```bash
-make install   # Python 3.11 or newer; Tesseract reads the scanned transcripts
-make test
-make data      # collect index history, prices, transcripts, results and call times (hours)
-make score     # score every sentence; needs pip install -e ".[models]" and hours on a GPU
-make events    # the event study, its tables and charts; needs pip install -e ".[study]"
-make backtest  # the portfolios, their tables and chart
-make holdout   # the FY26 test; needs the holdout-frozen tag
-python -m ecs.db.load postgresql:///ecs   # optional, needs pip install -e ".[db]"
+make app       # four pages: the finding, a company over time, one transcript, score a new PDF
 ```
+
+It reads the saved tables, so it needs `data/processed`. The API serves the same data from
+PostgreSQL, with its documentation at http://127.0.0.1:8000/docs:
+
+```bash
+createdb ecs
+make api       # loads the database, then starts the server
+```
+
+## Running it yourself
+
+```bash
+make install   # exact versions from requirements.txt; Python 3.11 or newer
+make test
+make data      # hours: downloads are paced; Tesseract reads the scanned transcripts
+make score     # hours: Qwen3-4B took 6 on an Apple laptop's GPU
+make events    # under a minute
+make backtest  # under a minute
+make holdout   # under a minute, and only with the holdout-frozen tag
+make all       # all of the above from `data` on
+```
+
+Every results file records the commit that produced it. From the downloaded files and saved scores, a
+fresh clone with the pinned versions gave the same calls, signals and results. The downloads and the
+Qwen3-4B scoring were not repeated.
 
 The data covers the Nifty 100 from FY23 to FY26: 1,182 calls, 120,503 speaker turns and 551,387
 sentences.
