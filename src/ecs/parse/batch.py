@@ -1,6 +1,5 @@
 """Parse every downloaded transcript into the calls, turns and sentences tables."""
 
-import re
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
@@ -40,9 +39,7 @@ def status(n_turns: int, n_pages: int, n_ocr: int, has_qa: bool, plausible: bool
     return "ok" if plausible else "roles_uncertain"
 
 
-_RESULTS = re.compile(
-    r"\bQ[1-4]|\bquarter|\bhalf.?year|\byear ended|\b(earnings|results) (conference )?call", re.I
-)
+MAX_LAG_DAYS = 10  # between the results and the call; nearly all are held within a day
 MAX_UNREAD = 1500  # words before the first turn; a cover letter and list of names are shorter
 
 
@@ -82,7 +79,6 @@ def parse_file(pdf: Path) -> dict:
         "n_pages": doc.n_pages,
         "n_ocr_pages": len(doc.ocr_pages),
         "n_turns": len(call.turns),
-        "about_results": about_results(call),
         "cover": doc.opening + "\n" + doc.text[:4000],
         "call": call,
     }
@@ -123,16 +119,18 @@ def correct_roles(calls: pd.DataFrame) -> int:
     return len(changed)
 
 
-def about_results(call: Call) -> bool:
-    """Whether the opening names a quarter; calls about an acquisition usually don't."""
-    return bool(_RESULTS.search(" ".join(t.text for t in call.turns[:3])[:6000]))
+def off_results(filings: pd.DataFrame, released: pd.DataFrame) -> pd.Series:
+    """Calls held before the quarter's results or long after them: about a deal, or a yearly
+    investor day. A call or release without a known date gets the benefit of the doubt."""
+    at = filings[KEYS].merge(released, on=KEYS, how="left").released_at
+    late = (filings.call_date.to_numpy() - at.dt.normalize()).dt.days
+    return pd.Series((late.notna() & ~late.between(-1, MAX_LAG_DAYS)).to_numpy(), filings.index)
 
 
 def best_filing(filings: pd.DataFrame) -> pd.DataFrame:
-    """One filing per company-quarter: a parsed one over any other, a results call over any
-    other, then the most turns."""
+    """One filing per company-quarter: a parsed one over any other, then the most turns."""
     ranked = filings.assign(ok=filings.status == "ok").sort_values(
-        ["ok", "about_results", "n_turns", "filed_at"], ascending=[False, False, False, True]
+        ["ok", "n_turns", "filed_at"], ascending=[False, False, True]
     )
     return ranked.drop_duplicates(KEYS).drop(columns="ok").sort_values(KEYS, ignore_index=True)
 
@@ -182,7 +180,6 @@ def main() -> None:
     filings = filings.merge(parsed, on="file", how="left")
     filings["status"] = filings.status.fillna("not_downloaded")
     filings["n_turns"] = filings.n_turns.fillna(0).astype(int)
-    filings["about_results"] = filings.about_results.eq(True)
     filings["call_date"] = pd.to_datetime(
         [
             call_date(c or "", f)
@@ -192,6 +189,11 @@ def main() -> None:
 
     wrong = (filings.source == "company_site") & (filings.n_turns > 0) & ~fits_quarter(filings)
     filings.loc[wrong, "status"] = "date_mismatch"
+
+    released = path("interim") / "results_released.parquet"
+    if released.exists():
+        other = off_results(filings, pd.read_parquet(released)) & (filings.status == "ok")
+        filings.loc[other, "status"] = "not_results_call"
 
     calls = best_filing(filings).reset_index(names="call_id")
     print(f"{correct_roles(calls)} roles corrected from the speaker's other calls")
