@@ -45,22 +45,27 @@ the count is exactly 100 on each quarter start from FY23 Q1 to FY26 Q4.
   the index, and demerged companies that sat in the index for a few days.
 - The September 2026 changes were read from a stored copy of the release, not the PDF itself.
 
-## Phase 1 state, 22 December 2026
+## Phase 1 state, 23 December 2026
 
 Of 1,600 company-quarters, 1,410 (88.1%) have a transcript filing on NSE.
 
 | Status | Company-quarters |
 | --- | --- |
-| Parsed, passes the automatic checks | 1,064 |
-| Filing is only a letter pointing to the company's website | 274 |
+| Parsed, passes the automatic checks | 1,192 |
+| Filing is only a letter pointing to the company's website | 152 |
 | No Q&A found (Reliance and Jio Financial often publish the presentation only) | 24 |
-| Speaker roles uncertain | 22 |
+| Speaker roles uncertain | 15 |
 | Layout not recognised | 14 |
 | Scanned, needs OCR | 8 |
 | Download failed | 4 |
+| Repeats the company's earlier call (HDFC Life, FY25 Q3) | 1 |
 
-79 of these transcripts came from company websites, through the link in the exchange letter. Each
-is accepted only if its date, title or file name fits the quarter.
+That is 74.5% of all company-quarters and 84.5% of those with a filing; the target is 85% of all.
+Most of the 190 quarters without a filing belong to companies that publish no transcript on NSE,
+such as ITC and Bajaj Holdings.
+
+199 of these transcripts came from company websites, through the link in the exchange letter or the
+investor pages in `config/investor_pages.csv`. Each is accepted only if its date, title or file name fits the quarter.
 
 The automatic check asks that management speaks at least 40% of the words, that analysts speak, and
 that at least five answers are found. It does not replace the 30-transcript hand check.
@@ -75,5 +80,11 @@ Known problems to fix before Phase 3:
 - **ICICI Prudential Life:** NSE lists no announcements under `ICICIPRULI` and Yahoo has prices only
   from July 2026. Its history is probably under another symbol.
 - **No Yahoo prices** for HDFC Ltd, Mindtree and Piramal Enterprises, which have merged or delisted.
+- **Joint calls:** ACC and Ambuja Cements held shared calls, so some of their transcripts are the
+  same text and are not independent observations.
+- **Sites that refuse downloads:** Apollo Hospitals, Dr. Reddy's, Hindustan Unilever, Bajaj Finserv
+  and IndusInd Bank. Their missing transcripts have to be saved by hand, or left out.
+- **Speaker roles** are checked against each speaker's other calls (`parse/reconcile.py`). An analyst
+  misread in three or more calls of one company is not caught.
 - **ICICI Bank** files contain a media call as well as the analyst call, and the two are not yet
   separated. Others may do the same.
