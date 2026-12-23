@@ -3,6 +3,8 @@
 import numpy as np
 import pandas as pd
 
+from ecs.ingest.calendar import CLOSE
+
 LOOKBACK = pd.Timedelta(days=90)
 MIN_CALLS = 20  # a rank among fewer calls says little
 HOLD = 20
@@ -10,14 +12,24 @@ CAP = 0.05  # of gross, for any one name
 YEAR = 252
 
 
-def sides(calls: pd.DataFrame, days: pd.DatetimeIndex) -> pd.DataFrame:
+def entries(calls: pd.DataFrame, days: pd.DatetimeIndex, wait: bool = False) -> np.ndarray:
+    """Position in `days` of the close at which each call is acted on: the one after day 0, or with
+    `wait` the first one at which the transcript had also been filed, if that is later."""
+    at = days.get_indexer(calls.day0) + 1
+    if not wait:
+        return at
+    closes = days + pd.Timedelta(hours=CLOSE.hour, minutes=CLOSE.minute)
+    return np.maximum(at, closes.searchsorted(pd.DatetimeIndex(calls.filed_at)))
+
+
+def sides(calls: pd.DataFrame, days: pd.DatetimeIndex, wait: bool = False) -> pd.DataFrame:
     """Rank each call against those of the past 90 days: +1 for the top fifth, -1 for the bottom.
 
     `calls` has symbol, day0 and signal, where a high signal is expected to be good. The rank is
-    taken at the close of day +1 and only calls already tradable by then are in it.
+    taken at the close of entry (see `entries`) and only calls already known by then are in it.
     """
     calls = calls.dropna(subset="signal").copy()
-    calls["entry_at"] = days.get_indexer(calls.day0) + 1
+    calls["entry_at"] = entries(calls, days, wait)
     calls = calls[(calls.entry_at > 0) & (calls.entry_at < len(days))]
     calls["entry"] = days[calls.entry_at]
     calls = calls.sort_values(["entry", "symbol"]).reset_index(drop=True)

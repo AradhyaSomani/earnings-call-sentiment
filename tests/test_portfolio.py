@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from ecs.backtest.portfolio import CAP, metrics, sides, simulate, trim, weights
+from ecs.backtest.portfolio import CAP, entries, metrics, sides, simulate, trim, weights
 
 DAYS = pd.bdate_range("2024-01-01", periods=80)
 
@@ -60,3 +60,18 @@ def test_costs_are_charged_on_what_is_traded():
 def test_drawdown_counts_from_the_start():
     out = metrics(pd.Series([-0.1, 0.05, 0.02]))
     assert out["max_drawdown"] == pytest.approx(-0.1)
+
+
+def test_waiting_for_the_transcript_moves_the_entry_later_and_never_earlier():
+    calls = pd.DataFrame(
+        {
+            "day0": DAYS[[5, 5, 5]],
+            "filed_at": [
+                DAYS[5] + pd.Timedelta(hours=10),  # before day +1 anyway
+                DAYS[8] + pd.Timedelta(hours=15),  # in time for that day's close
+                DAYS[8] + pd.Timedelta(hours=16),  # only for the next one
+            ],
+        }
+    )
+    assert entries(calls, DAYS).tolist() == [6, 6, 6]
+    assert entries(calls, DAYS, wait=True).tolist() == [6, 8, 9]
