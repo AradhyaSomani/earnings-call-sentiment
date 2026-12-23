@@ -1,5 +1,6 @@
 """Parse every downloaded transcript into the calls, turns and sentences tables."""
 
+import re
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
@@ -13,7 +14,7 @@ from ecs.parse.pdf_to_text import extract_cached
 from ecs.parse.reconcile import corrections
 from ecs.parse.sections import TaggedTurn, tag_sections
 from ecs.parse.sentences import split_sentences
-from ecs.parse.speakers import Call, Turn, name_key, parse_call
+from ecs.parse.speakers import Call, Turn, has_title, name_key, parse_call
 
 FOLDERS = {"nse": "transcripts", "company_site": "company_sites"}
 KEYS = ["symbol", "fiscal_year", "fiscal_quarter"]
@@ -39,12 +40,21 @@ def status(n_turns: int, n_pages: int, n_ocr: int, has_qa: bool, plausible: bool
     return "ok" if plausible else "roles_uncertain"
 
 
+_RESULTS = re.compile(
+    r"\bQ[1-4]|\bquarter|\bhalf.?year|\byear ended|\b(earnings|results) (conference )?call", re.I
+)
+MAX_UNREAD = 1500  # words before the first turn; a cover letter and list of names are shorter
+
+
 def describe(call: Call, n_pages: int, n_ocr: int) -> dict:
     """The status of a parsed call and its turns as rows."""
     tagged = tag_sections(call)
     has_qa = call.qa_start is not None
+    result = status(len(tagged), n_pages, n_ocr, has_qa, roles_plausible(tagged))
+    if result == "ok" and call.unread > MAX_UNREAD:
+        result = "opening_not_read"
     return {
-        "status": status(len(tagged), n_pages, n_ocr, has_qa, roles_plausible(tagged)),
+        "status": result,
         "turns": [
             {
                 "seq_no": t.turn.seq_no,
@@ -72,6 +82,7 @@ def parse_file(pdf: Path) -> dict:
         "n_pages": doc.n_pages,
         "n_ocr_pages": len(doc.ocr_pages),
         "n_turns": len(call.turns),
+        "about_results": about_results(call),
         "cover": doc.opening + "\n" + doc.text[:4000],
         "call": call,
     }
@@ -88,6 +99,7 @@ def correct_roles(calls: pd.DataFrame) -> int:
                 "name": name,
                 "role": t.role,
                 "listed": name in c.call.listed,
+                "titled": has_title(t.speaker),
             }
             for c in readable.itertuples()
             for t in c.call.turns
@@ -103,7 +115,7 @@ def correct_roles(calls: pd.DataFrame) -> int:
             for t in old.turns
         ]
         row = describe(
-            Call(turns, old.qa_start, old.listed),
+            Call(turns, old.qa_start, old.listed, old.unread),
             calls.at[call_id, "n_pages"],
             calls.at[call_id, "n_ocr_pages"],
         )
@@ -111,10 +123,16 @@ def correct_roles(calls: pd.DataFrame) -> int:
     return len(changed)
 
 
+def about_results(call: Call) -> bool:
+    """Whether the opening names a quarter; calls about an acquisition usually don't."""
+    return bool(_RESULTS.search(" ".join(t.text for t in call.turns[:3])[:6000]))
+
+
 def best_filing(filings: pd.DataFrame) -> pd.DataFrame:
-    """One filing per company-quarter: a parsed one over any other, then the most turns."""
+    """One filing per company-quarter: a parsed one over any other, a results call over any
+    other, then the most turns."""
     ranked = filings.assign(ok=filings.status == "ok").sort_values(
-        ["ok", "n_turns", "filed_at"], ascending=[False, False, True]
+        ["ok", "about_results", "n_turns", "filed_at"], ascending=[False, False, False, True]
     )
     return ranked.drop_duplicates(KEYS).drop(columns="ok").sort_values(KEYS, ignore_index=True)
 
@@ -164,6 +182,7 @@ def main() -> None:
     filings = filings.merge(parsed, on="file", how="left")
     filings["status"] = filings.status.fillna("not_downloaded")
     filings["n_turns"] = filings.n_turns.fillna(0).astype(int)
+    filings["about_results"] = filings.about_results.eq(True)
     filings["call_date"] = pd.to_datetime(
         [
             call_date(c or "", f)

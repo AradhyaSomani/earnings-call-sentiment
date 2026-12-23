@@ -307,3 +307,46 @@ Moderator: That was the last question.
         "management",
         "moderator",
     ]
+
+
+def test_greeting_that_mentions_the_qa_does_not_open_it():
+    remarks = "Sales rose. " * 120
+    text = f"""Moderator: Welcome. After the remarks we will begin the Q&A session.
+Asha Rao: {remarks}
+Moderator: We will now begin the question-and-answer session.
+Vikram Shah: My question is on margins.
+Asha Rao: They rose.
+"""
+    assert parse_call(text).qa_start == 2
+
+
+def test_long_speech_that_ends_with_the_first_question_is_a_remark():
+    text = f"""Asha Rao: {"Sales rose. " * 300} Now the first question please.
+Mihir: Hello. My question is on prices.
+Asha Rao: They will hold.
+"""
+    call = parse_call(text)
+    assert call.qa_start == 1
+    assert [t.role for t in call.turns] == ["management", "analyst", "management"]
+
+
+def test_host_who_asks_and_misspelt_analyst_are_analysts():
+    text = """MODERATOR: MR. JAY DOSHI - KOTAK SECURITIES
+Moderator: Welcome.
+Jay Doshi: Thank you, over to the management.
+Asha Rao: Good evening.
+Moderator: The first question is from Abneesh Roy.
+Abneesh Roy: How were margins?
+Asha Rao: They rose.
+Abneesh Roy: And prices?
+Asha Rao: They held.
+Avneesh Roy: Thanks.
+Moderator: The next question is from the line of Jay Doshi.
+Jay Doshi: How is demand?
+Moderator: Thank you. That was the last question.
+Safe Harbor: Statements may differ.
+"""
+    turns = parse_call(text).turns
+    assert [t.role for t in turns if t.speaker == "Jay Doshi"] == ["moderator", "analyst"]
+    assert turns[8].speaker == "Avneesh Roy" and turns[8].role == "analyst"
+    assert "Safe Harbor" not in [t.speaker for t in turns]

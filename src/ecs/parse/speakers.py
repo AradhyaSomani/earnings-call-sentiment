@@ -3,6 +3,9 @@
 import re
 from collections import Counter
 from dataclasses import dataclass
+from difflib import get_close_matches
+
+from ecs.parse.parts import analyst_call
 
 # "Moderator:", "Salil Parekh:", "Mr. A. B. Rao – CFO:", "Ankur Rudra, JP Morgan:"
 _TITLE = r"(?:(?:Mr|Ms|Mrs|Dr)\.?\s+)?"
@@ -11,10 +14,17 @@ LABEL = re.compile(
     rf"^(?P<label>{_TITLE}{_WORD}(?:[ ,–-]+{_WORD}){{0,13}})\s*:(?:\s+(?P<rest>.*))?$"
 )
 _MODERATOR = re.compile(r"\b(moderator|operator)\b|^host$", re.I)
-_ANONYMOUS_ANALYST = {"participant", "analyst", "unidentified analyst", "unidentified participant"}
+_ANONYMOUS_ANALYST = {
+    "participant",
+    "questioner",
+    "analyst",
+    "unidentified analyst",
+    "unidentified participant",
+}
 # "On Costs: ..." is a heading inside a speech.
 _HEADING = re.compile(r"^(on|in|for|the|our|and|but|so|now|coming|moving|key|as|to|with)\b", re.I)
 _NOT_SPEAKERS = {"note", "disclaimer", "date", "subject", "sub", "ref", "time", "management"}
+_DISCLAIMERS = {"disclaimer", "safe harbor", "safe harbour"}
 
 
 # "The first question is from the line of ...", "We will now begin the question-and-answer session".
@@ -41,6 +51,14 @@ _BROKER = re.compile(
     r"\b(securities|broking|brokers?|research|equities|stock|capital markets|lilladher)\b", re.I
 )
 _HAND_BACK = re.compile(r"\bclosing (comment|remark)|\bhand (the )?(call|conference|over)", re.I)
+_GREETING = re.compile(r"\bwelcome\b", re.I)
+LONG_SPEECH = 400  # words
+# How people introduce their own question; executives say "your question".
+_ASKING = re.compile(
+    r"\bmy (\w+ )?questions?\b|\bquestions? from my side|\bcongrat(s|ulations) on\b"
+    r"|\b(have|had|got) (just )?(a|one|two|three|couple of|a few) (\w+ )?questions?\b",
+    re.I,
+)
 _CLOSING = re.compile(r"\bconclude|\bdisconnect\b", re.I)
 _ANALYST_LIST = re.compile(
     r"^\W*(analysts?|((conference|corporate) call|external|q ?& ?a) participants)\b", re.I | re.M
@@ -60,6 +78,7 @@ class Call:
     turns: list[Turn]
     qa_start: int | None  # index into turns; None when no Q&A prompt was found
     listed: frozenset[str] = frozenset()  # names on the company's participant list
+    unread: int = 0  # words before the first turn; many mean the opening was not understood
 
 
 def name_key(name: str) -> str:
@@ -234,9 +253,13 @@ def _split(text: str) -> tuple[str, list[Turn], int | None]:
         if label and _HEADING.match(label):
             label = None
         # "Management:" heads a list on the cover, but some calls also use it as a speaker.
-        if label and label.lower() in _NOT_SPEAKERS and not (turns and label == "Management"):
-            if label.lower() == "disclaimer" and turns and _CLOSING.search(turns[-1].text):
-                break
+        if label and label.lower() in _DISCLAIMERS and turns and _CLOSING.search(turns[-1].text):
+            break
+        if (
+            label
+            and label.lower() in _NOT_SPEAKERS | _DISCLAIMERS
+            and not (turns and label == "Management")
+        ):
             label = None
         # "MODERATOR: MR. X - BROKER" on the cover names the host; it is not a turn.
         on_cover = label and (match["rest"] or "").isupper()
@@ -252,11 +275,12 @@ def _split(text: str) -> tuple[str, list[Turn], int | None]:
 def _restore_colons(text: str) -> str:
     """Add the colon a transcriber left out: 'Moderator The next question is ...'.
 
-    Only for speakers labelled with a colon at least twice, at the start of a sentence.
+    Only for the moderator and speakers labelled with a colon at least twice, and only where a
+    sentence can start or where the label has the line to itself.
     """
     lines = [ln.strip() for ln in text.splitlines()]
     labels = Counter(m["label"] for ln in lines if (m := LABEL.match(ln)))
-    known = [x for x, n in labels.items() if n > 1 and (" " in x or _MODERATOR.search(x))]
+    known = [x for x, n in labels.items() if _MODERATOR.search(x) or (n > 1 and " " in x)]
     if not any(_MODERATOR.search(label) for label in known):
         return text
     names = "|".join(re.escape(x) for x in sorted(known, key=len, reverse=True))
@@ -265,7 +289,7 @@ def _restore_colons(text: str) -> str:
     first = next(openings, len(lines))
     for i in range(first + 1, len(lines)):
         if re.search(r"[.?!:\d]$", lines[i - 1]) and not LABEL.match(lines[i]):
-            lines[i] = bare.sub(r"\1: ", lines[i])
+            lines[i] = f"{lines[i]}:" if lines[i] in known else bare.sub(r"\1: ", lines[i])
     return "\n".join(lines)
 
 
@@ -282,14 +306,12 @@ def parse_call(text: str) -> Call:
     Investor-relations hosts are often missing from the cover, hence the second condition.
     Without a Q&A prompt the two groups can't be told apart, so unlisted speakers stay 'unknown'.
     """
-    cover, turns, qa_start = _split(_normalise_layout(text))
+    cover, turns, qa_start = _split(_normalise_layout(analyst_call(text)))
     analysts = _ANALYST_LIST.search(cover)
     listed = f" {_key_text(cover[: analysts.start()] if analysts else cover)} "
     # A company host reads out the prompts when the moderator does not.
     if qa_start is None:
-        prompts = [i for i, t in enumerate(turns) if _QA_PROMPT.search(t.text)]
-        by_moderator = [i for i in prompts if _MODERATOR.search(turns[i].speaker)]
-        qa_start = next(iter(by_moderator or prompts), None)
+        qa_start = _first_prompt(turns)
     company = _company_firms(turns, listed)
     if qa_start is None and not any(_MODERATOR.search(t.speaker) for t in turns):
         qa_start = _first_outsider(turns, listed, company)
@@ -300,8 +322,11 @@ def parse_call(text: str) -> Call:
     roles: dict[str, str] = {}
     for i, turn in enumerate(turns):
         name = name_key(turn.speaker)
-        if _MODERATOR.search(turn.speaker) or f" {name} " in moderator_line:
+        asks = i > (qa_start or len(turns)) and _introduced(name, turns[qa_start:i])
+        if _MODERATOR.search(turn.speaker):
             turn.role = "moderator"
+        elif f" {name} " in moderator_line:
+            turn.role = "analyst" if asks else "moderator"
         elif name == "management":
             turn.role = "management"
         elif name in _ANONYMOUS_ANALYST:
@@ -310,7 +335,7 @@ def parse_call(text: str) -> Call:
             i < (qa_start or 0) and _hosted_by_broker(turn.speaker, name, cover)
         ):
             brokers.add(name)
-            turn.role = "moderator"
+            turn.role = "analyst" if asks else "moderator"
         elif i >= (qa_start or len(turns)) and _role_by_label(turn.speaker, company) == "analyst":
             turn.role = "analyst"
         elif name in hosts or f" {name} " in listed:
@@ -319,8 +344,30 @@ def parse_call(text: str) -> Call:
             turn.role = roles[name] = role
         elif qa_start is not None:
             turn.role = roles.setdefault(name, _role_in_qa(turns, i, name))
+    _settle_spellings(turns)
     names = {name_key(t.speaker) for t in turns}
-    return Call(turns, qa_start, frozenset(n for n in names if f" {n} " in listed))
+    return Call(
+        turns, qa_start, frozenset(n for n in names if f" {n} " in listed), len(cover.split())
+    )
+
+
+def _first_prompt(turns: list[Turn]) -> int | None:
+    """The turn that opens the Q&A, going by its words."""
+    prompts = [i for i, t in enumerate(turns) if _QA_PROMPT.search(t.text)]
+    by_moderator = [i for i in prompts if _MODERATOR.search(turns[i].speaker)]
+    prompts = by_moderator or prompts
+    if not prompts:
+        return None
+    first = prompts[0]
+    # A greeting may announce the Q&A before the remarks are read. Some calls do start with it.
+    if _GREETING.search(turns[first].text) and len(prompts) > 1 and prompts[1] <= first + 8:
+        between = turns[first + 1 : prompts[1]]
+        if any(len(t.text.split()) > 200 for t in between) or len(between) == 1:
+            first = prompts[1]
+    # An executive who ends a long speech with "now the first question" is still giving remarks.
+    if not by_moderator and len(turns[first].text.split()) > LONG_SPEECH:
+        first += 1
+    return first
 
 
 def _firm(label: str) -> str:
@@ -345,6 +392,10 @@ def _outside(firm: str, company: set[str]) -> bool:
     return bool(firm and company) and not any(
         firm.startswith(c) or c.startswith(firm) for c in company
     )
+
+
+def has_title(label: str) -> bool:
+    return bool(_EXECUTIVE.search(label))
 
 
 def _role_by_label(label: str, company: set[str]) -> str | None:
@@ -372,18 +423,45 @@ def _role_in_qa(turns: list[Turn], i: int, name: str) -> str:
     Moderators introduce analysts, so an analyst is named in the hand-over or is at least the
     next to speak. Executives who join in to answer are neither.
     """
+    said = " ".join(t.text for t in turns if name_key(t.speaker) == name)
+    if _ASKING.search(said):
+        return "analyst"
     moderated = [t for t in turns if _MODERATOR.search(t.speaker)]
     if len(moderated) < 3:
         return "analyst"  # nobody introduces speakers, so there is nothing to go on
-    tokens = {w for w in name.split() if len(w) > 2}
-    for t in moderated:
-        for m in re.finditer(r"\b(?:question|line of|next is|go to)\b(.{0,120})", t.text, re.I):
-            if tokens and tokens <= set(_key_text(m[1]).split()):
-                return "analyst"
+    if _introduced(name, moderated):
+        return "analyst"
     previous = turns[i - 1]
     if _MODERATOR.search(previous.speaker) and not _HAND_BACK.search(previous.text):
         return "analyst"
     return "management"
+
+
+def _settle_spellings(turns: list[Turn]) -> None:
+    """Give 'Avneesh Roy' and 'Abneesh Roy' one role: analyst if a moderator announces a question
+    from either, otherwise the role of the spelling heard more often."""
+    count = Counter(name_key(t.speaker) for t in turns)
+    role = {name_key(t.speaker): t.role for t in turns}
+    names = [n for n, _ in count.most_common() if " " in n]
+    for i, name in enumerate(names):
+        for other in get_close_matches(name, names[i + 1 :], 3, 0.88):
+            if {role[name], role[other]} == {"analyst", "management"}:
+                asked = _introduced(name, turns) or _introduced(other, turns)
+                role[name] = role[other] = "analyst" if asked else role[name]
+                for turn in turns:
+                    if name_key(turn.speaker) in (name, other):
+                        turn.role = role[name]
+
+
+def _introduced(name: str, turns: list[Turn]) -> bool:
+    """A moderator among these turns announces a question from this person."""
+    tokens = {w for w in name.split() if len(w) > 2}
+    return any(
+        bool(tokens) and tokens <= set(_key_text(m[1]).split())
+        for t in turns
+        if _MODERATOR.search(t.speaker)
+        for m in re.finditer(r"\b(?:question|line of|next is|go to)\b(.{0,120})", t.text, re.I)
+    )
 
 
 def _hosted_by_broker(label: str, name: str, cover: str) -> bool:

@@ -3,8 +3,10 @@ import pandas as pd
 from ecs.parse.reconcile import corrections
 
 
-def speakers(rows):
-    return pd.DataFrame(rows, columns=["call_id", "symbol", "name", "role", "listed"])
+def speakers(rows, titled=False):
+    return pd.DataFrame(rows, columns=["call_id", "symbol", "name", "role", "listed"]).assign(
+        titled=titled
+    )
 
 
 def test_a_known_analyst_misread_once_is_corrected():
@@ -24,3 +26,9 @@ def test_a_regular_executive_misread_once_is_corrected():
     rows = [(n, "A", "ashok tyagi", "management", False) for n in (1, 2)]
     changed = corrections(speakers([*rows, (3, "A", "ashok tyagi", "analyst", False)]))
     assert changed[["call_id", "role"]].values.tolist() == [[3, "management"]]
+
+
+def test_a_job_title_needs_more_evidence_to_overrule():
+    asked = [(i, s, "sanjay sharma", "analyst", False) for i, s in enumerate("BCD")]
+    rows = [*asked, (9, "A", "sanjay sharma", "management", False)]
+    assert corrections(speakers(rows, titled=True)).empty

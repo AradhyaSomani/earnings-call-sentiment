@@ -12,12 +12,13 @@ misread in one call. Two rules, using full names only:
 import pandas as pd
 
 OTHER_COMPANIES = 3
+OTHER_COMPANIES_TITLED = 10  # when the label gives a job title, such as "Executive Director"
 
 
 def corrections(speakers: pd.DataFrame) -> pd.DataFrame:
     """Rows whose role should change, with the new role in `role`.
 
-    `speakers` has one row per call and name: call_id, symbol, name, role, listed.
+    `speakers` has one row per call and name: call_id, symbol, name, role, listed, titled.
     """
     known = speakers[
         speakers.name.str.contains(" ") & speakers.role.isin(["management", "analyst"])
@@ -32,7 +33,9 @@ def corrections(speakers: pd.DataFrame) -> pd.DataFrame:
     calls = known.groupby(["symbol", "name"]).role.transform("size")
     visiting = others >= OTHER_COMPANIES
 
-    to_analyst = (known.role == "management") & visiting & ~known.listed & (speaks < 3)
+    well_known = others >= known.titled.map({True: OTHER_COMPANIES_TITLED, False: OTHER_COMPANIES})
+
+    to_analyst = (known.role == "management") & well_known & ~known.listed & (speaks < 3)
     to_management = (
         (known.role == "analyst") & ~visiting & (speaks >= 2) & (speaks > calls - speaks)
     )
