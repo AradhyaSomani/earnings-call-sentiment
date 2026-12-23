@@ -2,7 +2,7 @@ from datetime import time
 
 import pandas as pd
 
-from ecs.ingest.call_times import notices, start_time
+from ecs.ingest.call_times import announced_start, notices, start_time
 
 DAY = pd.Timestamp("2025-04-24")
 
@@ -28,3 +28,11 @@ def test_notices_leave_out_what_is_filed_after_the_call():
     frame = pd.DataFrame(rows, columns=["category", "text", "name"])
     frame["url"] = "https://x.in/" + frame.name + ".pdf"
     assert notices(frame).name.tolist() == ["a"]
+
+
+def test_day_is_found_when_the_transcript_has_none():
+    text = (
+        "Letter of 18 April 2025. Results on April 24, 2025. The call is on April 25, 2025, 4 pm."
+    )
+    found = announced_start(text, DAY, pd.Timestamp("2025-04-30"))
+    assert found == pd.Timestamp("2025-04-25 16:00")
