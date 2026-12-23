@@ -11,10 +11,14 @@ data:
 	python -m ecs.ingest.prices
 	python -m ecs.ingest.price_adjustments
 	python -m ecs.ingest.transcripts
+	python -m ecs.ingest.release_times
 	python -m ecs.parse.batch
 	python -m ecs.ingest.company_sites  # needs the first parse to know which filings are letters
 	python -m ecs.ingest.investor_pages
 	python -m ecs.parse.batch
+	python -m ecs.ingest.companies
+	python -m ecs.ingest.fundamentals
+	python -m ecs.ingest.call_times
 # These stages are built in later phases and fail loudly until then.
 score events backtest app:
 	@echo "'$@' is not built yet" && exit 1
