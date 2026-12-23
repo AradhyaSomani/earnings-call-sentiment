@@ -1,14 +1,21 @@
 # Earnings Call Sentiment Analyzer
 
 Does the tone of Indian earnings calls predict stock returns after the call, beyond what the
-reported numbers already explain? No results yet: the calls are collected and scored by two of the
-three models, and the event study has not been run.
+reported numbers already explain?
+
+**So far, on FY23 to FY25:** when a call sounds better than the company's previous one, the stock
+beats the market model by about 60 to 80 basis points over the next two sessions for each standard
+deviation of change in tone. A word list, FinBERT and a language model all find it. Nothing predicts
+the weeks after that. FY26 is held out and still untested. [Full results](docs/results.md)
+
+![Returns around calls whose tone rose or fell most](docs/img/tone_change_paths.png)
 
 ```bash
 make install   # Python 3.11 or newer; Tesseract reads the scanned transcripts
 make test
 make data      # collect index history, prices, transcripts, results and call times (hours)
-make score     # score every sentence; needs pip install -e ".[models]"
+make score     # score every sentence; needs pip install -e ".[models]" and hours on a GPU
+make events    # the event study, its tables and charts; needs pip install -e ".[study]"
 python -m ecs.db.load postgresql:///ecs   # optional, needs pip install -e ".[db]"
 ```
 
