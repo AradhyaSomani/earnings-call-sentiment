@@ -3,7 +3,6 @@ CREATE TYPE call_section AS ENUM ('prepared', 'qa');
 CREATE TYPE feature_section AS ENUM ('prepared', 'qa', 'all');
 CREATE TYPE turn_kind AS ENUM ('remark', 'question', 'answer');
 CREATE TYPE scorer_method AS ENUM ('dictionary', 'transformer', 'llm');
-CREATE TYPE trade_side AS ENUM ('long', 'short');
 
 -- Reference and market data
 CREATE TABLE companies (
@@ -113,6 +112,7 @@ CREATE TABLE scorers (
     UNIQUE (name, version)
 );
 
+-- The scorer's version says how each score was made; the texts are scored once and kept.
 CREATE TABLE sentence_scores (
     sentence_id    BIGINT NOT NULL REFERENCES sentences ON DELETE CASCADE,
     scorer_id      INT    NOT NULL REFERENCES scorers,
@@ -121,7 +121,6 @@ CREATE TABLE sentence_scores (
     p_neu          REAL,
     score          REAL NOT NULL CHECK (score BETWEEN -1 AND 1),
     lm_counts      JSONB,                           -- uncertainty, litigious, ...
-    code_commit    TEXT NOT NULL,
     PRIMARY KEY (sentence_id, scorer_id)
 );
 
@@ -186,9 +185,9 @@ CREATE TABLE regression_results (
 -- Backtests
 CREATE TABLE backtests (
     backtest_id    SERIAL PRIMARY KEY,
-    strategy       TEXT NOT NULL CHECK (strategy IN ('long_short', 'long_only', 'optimiser')),
+    strategy       TEXT NOT NULL,                   -- 'long_short', 'optimiser_with_tone', ...
     scorer_id      INT  REFERENCES scorers,
-    signal         TEXT NOT NULL,
+    signal         TEXT,                            -- NULL without tone
     holding_days   SMALLINT,
     cost_bps       REAL NOT NULL,
     sample         TEXT NOT NULL CHECK (sample IN ('dev', 'holdout')),
@@ -202,16 +201,6 @@ CREATE TABLE backtests (
     params         JSONB,
     code_commit    TEXT NOT NULL,
     created_at     TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-
-CREATE TABLE backtest_positions (
-    backtest_id    INT  NOT NULL REFERENCES backtests ON DELETE CASCADE,
-    trade_date     DATE NOT NULL,
-    company_id     INT  NOT NULL REFERENCES companies,
-    side           trade_side NOT NULL,
-    weight         REAL NOT NULL,
-    call_id        INT  REFERENCES calls,
-    PRIMARY KEY (backtest_id, trade_date, company_id)
 );
 
 CREATE TABLE backtest_daily (

@@ -5,7 +5,7 @@ Nothing here looks at returns, so FY26 calls are included.
 
 import pandas as pd
 
-from ecs.config import path
+from ecs.config import path, save_result
 from ecs.score.run import scored_text, store_of, text_key
 
 KEYS = ["symbol", "fiscal_year", "fiscal_quarter"]
@@ -106,10 +106,10 @@ def main() -> None:
     if evasive.exists():
         by_call = pd.read_parquet(evasive).set_index("call_id").evasiveness
         features["evasiveness"] = features.call_id.map(by_call).where(features.section == "qa")
-    features.to_parquet(folder / "call_features.parquet", index=False)
+    save_result(features, folder / "call_features.parquet")
     raw = signals(features)
-    raw.to_parquet(folder / "signals.parquet", index=False)
-    standardise(raw, SIGNALS).to_parquet(folder / "signals_standardised.parquet", index=False)
+    save_result(raw, folder / "signals.parquet")
+    save_result(standardise(raw, SIGNALS), folder / "signals_standardised.parquet")
     print(raw.groupby("scorer")[SIGNALS].describe().T.to_string())
 
 
