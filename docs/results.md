@@ -1,6 +1,7 @@
 # Results on FY23 to FY25
 
-These are development results. FY26 is the hold-out year and has not been compared with any return.
+These are development results. FY26 was held out and tested once afterwards: see
+[the FY26 test](holdout.md).
 
 **In one paragraph:** when a company's call sounds better than its previous one, its stock tends to
 beat the market model over the day of the call and the day after, by about 60 to 80 basis points for

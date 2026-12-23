@@ -1,6 +1,7 @@
 # Backtest on FY23 to FY25
 
-These are development results. FY26 is still closed.
+These are development results. FY26 was held out and tested once afterwards: see
+[the FY26 test](holdout.md).
 
 **In one paragraph:** buying the calls whose tone rose most and shorting the ones whose tone fell
 most made no money. After 15 basis points per trade the long-short portfolio has a Sharpe ratio
@@ -102,7 +103,7 @@ and weighed down by how uncertain that is (Black-Litterman).
 <!-- end -->
 
 The tilt added 3.3% a year after costs, but that is not reliable evidence: its t statistic is 1.3,
-and the size of the tilt was estimated on these same years. FY26 is the fair test. The optimiser
+and the size of the tilt was estimated on these same years. FY26 was the fair test, and there the tilt lost money. The optimiser
 without tone also beat the index, which says something about low-risk shares in these years and nothing
 about calls.
 

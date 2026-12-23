@@ -129,6 +129,8 @@ def checks_markdown(checks: pd.DataFrame, signal: str, window: str) -> str:
             r = group[group.scorer == scorer].iloc[0]
             if pd.isna(r.bps):
                 row[name] = f"p {_p(r.p)}"
+            elif pd.isna(r.p) and pd.isna(r.t):
+                row[name] = f"{r.bps:+.0f}"
             else:
                 row[name] = f"{r.bps:+.0f} ({f't {r.t:.1f}' if pd.isna(r.p) else f'p {_p(r.p)}'})"
         out.append(row)

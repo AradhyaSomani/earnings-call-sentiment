@@ -1,4 +1,4 @@
-.PHONY: install test lint data score events backtest app all
+.PHONY: install test lint data score events backtest holdout app all
 install:
 	pip install -e ".[dev,study]"
 test:
@@ -35,6 +35,13 @@ backtest:
 	python -m ecs.backtest.run
 	python -m ecs.backtest.optimiser
 	python -m ecs.backtest.report
+holdout:  # refused without the holdout-frozen tag
+	python -m ecs.events.panel --holdout
+	python -m ecs.events.results --holdout
+	python -m ecs.events.out_of_sample --holdout
+	python -m ecs.backtest.run --holdout
+	python -m ecs.backtest.optimiser --holdout
+	python -m ecs.backtest.holdout_report
 # This stage is built in a later phase and fails loudly until then.
 app:
 	@echo "'$@' is not built yet" && exit 1
