@@ -1,0 +1,146 @@
+symbol,name,industry
+ABB,ABB India Ltd.,Capital Goods
+ACC,ACC Ltd.,Construction Materials
+ADANIENSOL,Adani Energy Solutions Ltd.,Power
+ADANIENT,Adani Enterprises Ltd.,Metals & Mining
+ADANIGREEN,Adani Green Energy Ltd.,Power
+ADANIPORTS,Adani Ports and Special Economic Zone Ltd.,Services
+ADANIPOWER,Adani Power Ltd.,Power
+AMBUJACEM,Ambuja Cements Ltd.,Construction Materials
+APOLLOHOSP,Apollo Hospitals Enterprise Ltd.,Healthcare
+ASIANPAINT,Asian Paints Ltd.,Consumer Durables
+ATGL,Adani Total Gas Ltd.,Oil Gas & Consumable Fuels
+AWL,AWL Agri Business Ltd.,Fast Moving Consumer Goods
+AXISBANK,Axis Bank Ltd.,Financial Services
+BAJAJ-AUTO,Bajaj Auto Ltd.,Automobile and Auto Components
+BAJAJFINSV,Bajaj Finserv Ltd.,Financial Services
+BAJAJHFL,Bajaj Housing Finance Ltd.,Financial Services
+BAJAJHLDNG,Bajaj Holdings & Investment Ltd.,Financial Services
+BAJFINANCE,Bajaj Finance Ltd.,Financial Services
+BANDHANBNK,Bandhan Bank Ltd.,Financial Services
+BANKBARODA,Bank of Baroda,Financial Services
+BEL,Bharat Electronics Ltd.,Capital Goods
+BERGEPAINT,Berger Paints India Ltd.,Consumer Durables
+BHARTIARTL,Bharti Airtel Ltd.,Telecommunication
+BHEL,Bharat Heavy Electricals Ltd.,Capital Goods
+BIOCON,Biocon Ltd.,Healthcare
+BOSCHLTD,Bosch Ltd.,Automobile and Auto Components
+BPCL,Bharat Petroleum Corporation Ltd.,Oil Gas & Consumable Fuels
+BRITANNIA,Britannia Industries Ltd.,Fast Moving Consumer Goods
+BSE,BSE Ltd.,Financial Services
+CANBK,Canara Bank,Financial Services
+CGPOWER,CG Power and Industrial Solutions Ltd.,Capital Goods
+CHOLAFIN,Cholamandalam Investment and Finance Company Ltd.,Financial Services
+CIPLA,Cipla Ltd.,Healthcare
+COALINDIA,Coal India Ltd.,Oil Gas & Consumable Fuels
+COLPAL,Colgate Palmolive (India) Ltd.,Fast Moving Consumer Goods
+CUMMINSIND,Cummins India Ltd.,Capital Goods
+DABUR,Dabur India Ltd.,Fast Moving Consumer Goods
+DIVISLAB,Divi's Laboratories Ltd.,Healthcare
+DLF,DLF Ltd.,Realty
+DMART,Avenue Supermarts Ltd.,Consumer Services
+DRREDDY,Dr. Reddy's Laboratories Ltd.,Healthcare
+EICHERMOT,Eicher Motors Ltd.,Automobile and Auto Components
+ENRIN,Siemens Energy India Ltd.,Capital Goods
+ETERNAL,Eternal Ltd.,Consumer Services
+GAIL,GAIL (India) Ltd.,Oil Gas & Consumable Fuels
+GLAND,Gland Pharma Ltd.,Healthcare
+GODREJCP,Godrej Consumer Products Ltd.,Fast Moving Consumer Goods
+GRASIM,Grasim Industries Ltd.,Construction Materials
+HAL,Hindustan Aeronautics Ltd.,Capital Goods
+HAVELLS,Havells India Ltd.,Consumer Durables
+HCLTECH,HCL Technologies Ltd.,Information Technology
+HDFC,Housing Development Finance Corporation Ltd.,Financial Services
+HDFCAMC,HDFC Asset Management Company Ltd.,Financial Services
+HDFCBANK,HDFC Bank Ltd.,Financial Services
+HDFCLIFE,HDFC Life Insurance Company Ltd.,Financial Services
+HEROMOTOCO,Hero MotoCorp Ltd.,Automobile and Auto Components
+HINDALCO,Hindalco Industries Ltd.,Metals & Mining
+HINDUNILVR,Hindustan Unilever Ltd.,Fast Moving Consumer Goods
+HINDZINC,Hindustan Zinc Ltd.,Metals & Mining
+HYUNDAI,Hyundai Motor India Ltd.,Automobile and Auto Components
+ICICIBANK,ICICI Bank Ltd.,Financial Services
+ICICIGI,ICICI Lombard General Insurance Company Ltd.,Financial Services
+ICICIPRULI,ICICI Prudential Life Insurance Company Ltd.,Financial Services
+IDEA,Vodafone Idea Ltd.,Telecommunication
+INDHOTEL,Indian Hotels Co. Ltd.,Consumer Services
+INDIGO,InterGlobe Aviation Ltd.,Services
+INDUSINDBK,IndusInd Bank Ltd.,Financial Services
+INDUSTOWER,Indus Towers Ltd.,Telecommunication
+INFY,Infosys Ltd.,Information Technology
+IOC,Indian Oil Corporation Ltd.,Oil Gas & Consumable Fuels
+IRCTC,Indian Railway Catering And Tourism Corporation Ltd.,Consumer Services
+IRFC,Indian Railway Finance Corporation Ltd.,Financial Services
+ITC,ITC Ltd.,Fast Moving Consumer Goods
+JINDALSTEL,Jindal Steel Ltd.,Metals & Mining
+JIOFIN,Jio Financial Services Ltd.,Financial Services
+JSWENERGY,JSW Energy Ltd.,Power
+JSWSTEEL,JSW Steel Ltd.,Metals & Mining
+JUBLFOOD,Jubilant Foodworks Ltd.,Consumer Services
+KOTAKBANK,Kotak Mahindra Bank Ltd.,Financial Services
+LICI,Life Insurance Corporation of India,Financial Services
+LODHA,Lodha Developers Ltd.,Realty
+LT,Larsen & Toubro Ltd.,Construction
+LTM,LTM Ltd.,Information Technology
+LUPIN,Lupin Ltd.,Healthcare
+M&M,Mahindra & Mahindra Ltd.,Automobile and Auto Components
+MARICO,Marico Ltd.,Fast Moving Consumer Goods
+MARUTI,Maruti Suzuki India Ltd.,Automobile and Auto Components
+MAXHEALTH,Max Healthcare Institute Ltd.,Healthcare
+MAZDOCK,Mazagoan Dock Shipbuilders Ltd.,Capital Goods
+MINDTREE,Mindtree Ltd.,Information Technology
+MOTHERSON,Samvardhana Motherson International Ltd.,Automobile and Auto Components
+MPHASIS,MphasiS Ltd.,Information Technology
+MUTHOOTFIN,Muthoot Finance Ltd.,Financial Services
+NAUKRI,Info Edge (India) Ltd.,Consumer Services
+NESTLEIND,Nestle India Ltd.,Fast Moving Consumer Goods
+NHPC,NHPC Ltd.,Power
+NMDC,NMDC Ltd.,Metals & Mining
+NTPC,NTPC Ltd.,Power
+NYKAA,FSN E-Commerce Ventures Ltd.,Consumer Services
+ONGC,Oil & Natural Gas Corporation Ltd.,Oil Gas & Consumable Fuels
+PAGEIND,Page Industries Ltd.,Textiles
+PAYTM,One 97 Communications Ltd.,Financial Services
+PEL,Piramal Enterprises Ltd.,Financial Services
+PFC,Power Finance Corporation Ltd.,Financial Services
+PGHH,Procter & Gamble Hygiene and Health Care Ltd.,Fast Moving Consumer Goods
+PIDILITIND,Pidilite Industries Ltd.,Chemicals
+PIIND,PI Industries Ltd.,Chemicals
+PNB,Punjab National Bank,Financial Services
+POLYCAB,Polycab India Ltd.,Capital Goods
+POWERGRID,Power Grid Corporation of India Ltd.,Power
+POWERINDIA,Hitachi Energy India Ltd.,Capital Goods
+RECLTD,REC Ltd.,Financial Services
+RELIANCE,Reliance Industries Ltd.,Oil Gas & Consumable Fuels
+SAIL,Steel Authority of India Ltd.,Metals & Mining
+SBICARD,SBI Cards and Payment Services Ltd.,Financial Services
+SBILIFE,SBI Life Insurance Company Ltd.,Financial Services
+SBIN,State Bank of India,Financial Services
+SHREECEM,Shree Cement Ltd.,Construction Materials
+SHRIRAMFIN,Shriram Finance Ltd.,Financial Services
+SIEMENS,Siemens Ltd.,Capital Goods
+SOLARINDS,Solar Industries India Ltd.,Chemicals
+SRF,SRF Ltd.,Chemicals
+SUNPHARMA,Sun Pharmaceutical Industries Ltd.,Healthcare
+SWIGGY,Swiggy Ltd.,Consumer Services
+TATACAP,Tata Capital Ltd.,Financial Services
+TATACONSUM,Tata Consumer Products Ltd.,Fast Moving Consumer Goods
+TATAPOWER,Tata Power Co. Ltd.,Power
+TATASTEEL,Tata Steel Ltd.,Metals & Mining
+TCS,Tata Consultancy Services Ltd.,Information Technology
+TECHM,Tech Mahindra Ltd.,Information Technology
+TITAN,Titan Company Ltd.,Consumer Durables
+TMCV,Tata Motors Ltd.,Capital Goods
+TMPV,Tata Motors Passenger Vehicles Ltd.,Automobile and Auto Components
+TORNTPHARM,Torrent Pharmaceuticals Ltd.,Healthcare
+TRENT,Trent Ltd.,Consumer Services
+TVSMOTOR,TVS Motor Company Ltd.,Automobile and Auto Components
+ULTRACEMCO,UltraTech Cement Ltd.,Construction Materials
+UNIONBANK,Union Bank of India,Financial Services
+UNITDSPR,United Spirits Ltd.,Fast Moving Consumer Goods
+UPL,UPL Ltd.,Chemicals
+VAML,Vedanta Aluminium Metal Ltd.,Metals & Mining
+VBL,Varun Beverages Ltd.,Fast Moving Consumer Goods
+VEDL,Vedanta Ltd.,Metals & Mining
+WIPRO,Wipro Ltd.,Information Technology
+ZYDUSLIFE,Zydus Lifesciences Ltd.,Healthcare
