@@ -46,3 +46,9 @@ scorers:
     revision: 0bc2ac10dda6929bcb1f77ccc43c7ec5c424f031
     batch_size: 64
     max_tokens: 128
+
+# Companies whose revenue is mostly interest. Insurers, asset managers, exchanges and payment
+# companies are not lenders.
+lenders: [AXISBANK, BAJAJFINSV, BAJAJHFL, BAJFINANCE, BANDHANBNK, BANKBARODA, CANBK, CHOLAFIN, HDFC,
+  HDFCBANK, ICICIBANK, INDUSINDBK, IRFC, JIOFIN, KOTAKBANK, MUTHOOTFIN, PEL, PFC, PNB, RECLTD,
+  SBICARD, SBIN, SHRIRAMFIN, TATACAP, UNIONBANK]

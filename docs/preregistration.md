@@ -77,4 +77,21 @@ available. Tone may pick up part of a surprise that this control misses.
 
 ## Amendments
 
-None.
+### 23 December 2026: details the text above leaves open
+
+Written before any return was compared with a score.
+
+- **Which calls count.** A call is used only if it falls between one day before and ten days after
+  the release of the quarter's results. This drops calls about deals and yearly investor days.
+  Calls held only for journalists are dropped too.
+- **Tone change** is blank when the previous quarter's call is missing, because the change since an
+  older call covers a different stretch of time.
+- **Controls.** Growth, market value, prior return and prior volatility are winsorised at the 1st
+  and 99th percentiles of the sample and put in units of one standard deviation. Growth is the
+  change over the absolute size of last year's figure. Volatility is over [-60, -1].
+- **Market value** is the shares at the quarter's end times the last close before day 0.
+- **Lenders** are the companies listed under `lenders` in `config/settings.yaml`.
+- **Clustered errors** use a t distribution with one fewer degree of freedom than there are
+  quarters, which is stricter than the normal distribution.
+- **Demergers.** An event whose windows contain a demerger date is dropped, because the return on
+  that day is not really known.
