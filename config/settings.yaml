@@ -52,6 +52,10 @@ scorers:
     batch_size: 16
     max_tokens: 512
 
+strategy:   # the signal with the strongest reaction in the event study, not the best backtest
+  scorer: lm_dictionary
+  signal: tone_change_qoq
+
 embeddings:   # for the evasiveness of answers
   model: sentence-transformers/all-MiniLM-L6-v2
   revision: 1110a243fdf4706b3f48f1d95db1a4f5529b4d41
