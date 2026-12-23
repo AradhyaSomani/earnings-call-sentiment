@@ -10,9 +10,10 @@ from ecs.ingest.company_sites import quarter_of
 from ecs.ingest.transcripts import pdf_name
 from ecs.parse.dates import call_date
 from ecs.parse.pdf_to_text import extract_cached
+from ecs.parse.reconcile import corrections
 from ecs.parse.sections import TaggedTurn, tag_sections
 from ecs.parse.sentences import split_sentences
-from ecs.parse.speakers import parse_call
+from ecs.parse.speakers import Call, Turn, name_key, parse_call
 
 FOLDERS = {"nse": "transcripts", "company_site": "company_sites"}
 KEYS = ["symbol", "fiscal_year", "fiscal_quarter"]
@@ -38,26 +39,12 @@ def status(n_turns: int, n_pages: int, n_ocr: int, has_qa: bool, plausible: bool
     return "ok" if plausible else "roles_uncertain"
 
 
-def parse_file(pdf: Path) -> dict:
-    try:
-        doc = extract_cached(pdf, path("interim") / "pages")
-    except Exception as error:  # a damaged PDF must not stop the other 1,500
-        return {"file": pdf.name, "status": "unreadable", "error": repr(error)[:200]}
-    call = parse_call(doc.text)
+def describe(call: Call, n_pages: int, n_ocr: int) -> dict:
+    """The status of a parsed call and its turns as rows."""
     tagged = tag_sections(call)
+    has_qa = call.qa_start is not None
     return {
-        "file": pdf.name,
-        "status": status(
-            len(tagged),
-            doc.n_pages,
-            len(doc.ocr_pages),
-            call.qa_start is not None,
-            roles_plausible(tagged),
-        ),
-        "n_pages": doc.n_pages,
-        "n_ocr_pages": len(doc.ocr_pages),
-        "n_turns": len(tagged),
-        "cover": doc.opening + "\n" + doc.text[:4000],
+        "status": status(len(tagged), n_pages, n_ocr, has_qa, roles_plausible(tagged)),
         "turns": [
             {
                 "seq_no": t.turn.seq_no,
@@ -71,6 +58,57 @@ def parse_file(pdf: Path) -> dict:
             for t in tagged
         ],
     }
+
+
+def parse_file(pdf: Path) -> dict:
+    try:
+        doc = extract_cached(pdf, path("interim") / "pages")
+    except Exception as error:  # a damaged PDF must not stop the other 1,500
+        return {"file": pdf.name, "status": "unreadable", "error": repr(error)[:200]}
+    call = parse_call(doc.text)
+    return {
+        "file": pdf.name,
+        **describe(call, doc.n_pages, len(doc.ocr_pages)),
+        "n_pages": doc.n_pages,
+        "n_ocr_pages": len(doc.ocr_pages),
+        "n_turns": len(call.turns),
+        "cover": doc.opening + "\n" + doc.text[:4000],
+        "call": call,
+    }
+
+
+def correct_roles(calls: pd.DataFrame) -> int:
+    """Settle roles that disagree with the speaker's other calls; returns how many changed."""
+    readable = calls[calls.status.isin(["ok", "roles_uncertain"])]
+    speakers = pd.DataFrame(
+        [
+            {
+                "call_id": c.Index,
+                "symbol": c.symbol,
+                "name": name,
+                "role": t.role,
+                "listed": name in c.call.listed,
+            }
+            for c in readable.itertuples()
+            for t in c.call.turns
+            if (name := name_key(t.speaker))
+        ]
+    ).drop_duplicates(["call_id", "name"], keep="last")
+    changed = corrections(speakers)
+    for call_id, rows in changed.groupby("call_id"):
+        role = dict(zip(rows.name, rows.role, strict=True))
+        old = calls.at[call_id, "call"]
+        turns = [
+            Turn(t.seq_no, t.speaker, role.get(name_key(t.speaker), t.role), t.text)
+            for t in old.turns
+        ]
+        row = describe(
+            Call(turns, old.qa_start, old.listed),
+            calls.at[call_id, "n_pages"],
+            calls.at[call_id, "n_ocr_pages"],
+        )
+        calls.at[call_id, "status"], calls.at[call_id, "turns"] = row["status"], row["turns"]
+    return len(changed)
 
 
 def best_filing(filings: pd.DataFrame) -> pd.DataFrame:
@@ -137,6 +175,7 @@ def main() -> None:
     filings.loc[wrong, "status"] = "date_mismatch"
 
     calls = best_filing(filings).reset_index(names="call_id")
+    print(f"{correct_roles(calls)} roles corrected from the speaker's other calls")
     calls.loc[repeats(calls), "status"] = "repeats_earlier_call"
     good = calls[calls.status == "ok"]
     turns = pd.DataFrame([{"call_id": c.call_id, **t} for c in good.itertuples() for t in c.turns])
@@ -150,7 +189,7 @@ def main() -> None:
     )
     out = path("processed")
     out.mkdir(parents=True, exist_ok=True)
-    calls.drop(columns=["turns", "cover"]).to_parquet(out / "calls.parquet", index=False)
+    calls.drop(columns=["turns", "cover", "call"]).to_parquet(out / "calls.parquet", index=False)
     turns.to_parquet(out / "turns.parquet", index=False)
     sentences.to_parquet(out / "sentences.parquet", index=False)
     print(calls.status.value_counts().to_string())

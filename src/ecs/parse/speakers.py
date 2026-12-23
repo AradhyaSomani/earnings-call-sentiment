@@ -59,9 +59,10 @@ class Turn:
 class Call:
     turns: list[Turn]
     qa_start: int | None  # index into turns; None when no Q&A prompt was found
+    listed: frozenset[str] = frozenset()  # names on the company's participant list
 
 
-def _key(name: str) -> str:
+def name_key(name: str) -> str:
     """Name without title, firm or punctuation, for matching."""
     name = re.split(r"\s+[–-]\s+|,", name)[0]
     name = re.sub(r"\b(mr|ms|mrs|dr|shri|smt|sh)\b\.?", " ", name, flags=re.I)
@@ -112,7 +113,7 @@ def _label_standalone_names(text: str) -> str:
             return True
         if re.search(r"[a-z]{3}\.$", line):  # the end of a sentence that names someone
             return False
-        words = _key(line).split()
+        words = name_key(line).split()
         return (
             1 < len(words) < 6
             and f" {' '.join(words)} " in listed
@@ -152,8 +153,8 @@ def _label_name_and_firm(text: str) -> str:
     speakers = {ln for ln, n in names.items() if n > 1 or _MODERATOR.search(ln)}
     first = next(i for i, ln in enumerate(lines) if ln in speakers and _MODERATOR.search(ln))
     # Speakers heard once are caught by their name when they are on the participant list.
-    listed = {_key(ln) for ln in lines[:first] if LABEL.match(f"{ln}:")}
-    speakers |= {ln for ln in names if _key(ln) in listed}
+    listed = {name_key(ln) for ln in lines[:first] if LABEL.match(f"{ln}:")}
+    speakers |= {ln for ln in names if name_key(ln) in listed}
     return "\n".join(lines[:first] + [f"{ln}:" if ln in speakers else ln for ln in lines[first:]])
 
 
@@ -294,11 +295,11 @@ def parse_call(text: str) -> Call:
         qa_start = _first_outsider(turns, listed, company)
     named_moderator = re.search(r"^moderators?\s*:(.*)$", cover, re.I | re.M)
     moderator_line = f" {_key_text(named_moderator[1])} " if named_moderator else ""
-    hosts = {_key(t.speaker) for t in turns[:qa_start]} if qa_start is not None else set()
+    hosts = {name_key(t.speaker) for t in turns[:qa_start]} if qa_start is not None else set()
     brokers: set[str] = set()
     roles: dict[str, str] = {}
     for i, turn in enumerate(turns):
-        name = _key(turn.speaker)
+        name = name_key(turn.speaker)
         if _MODERATOR.search(turn.speaker) or f" {name} " in moderator_line:
             turn.role = "moderator"
         elif name == "management":
@@ -318,7 +319,8 @@ def parse_call(text: str) -> Call:
             turn.role = roles[name] = role
         elif qa_start is not None:
             turn.role = roles.setdefault(name, _role_in_qa(turns, i, name))
-    return Call(turns, qa_start)
+    names = {name_key(t.speaker) for t in turns}
+    return Call(turns, qa_start, frozenset(n for n in names if f" {n} " in listed))
 
 
 def _firm(label: str) -> str:
@@ -334,7 +336,7 @@ def _company_firms(turns: list[Turn], listed: str) -> set[str]:
     firm of whoever speaks first when none of them is on the list. Broker hosts don't count."""
     labels = [t.speaker for t in turns]
     speakers = [s for s in labels if not _MODERATOR.search(s) and not _BROKER.search(s)]
-    on_list = {_firm(s) for s in speakers if f" {_key(s)} " in listed} - {""}
+    on_list = {_firm(s) for s in speakers if f" {name_key(s)} " in listed} - {""}
     return on_list or {_firm(s) for s in speakers[:1]} - {""}
 
 
@@ -358,7 +360,7 @@ def _role_by_label(label: str, company: set[str]) -> str | None:
 def _first_outsider(turns: list[Turn], listed: str, company: set[str]) -> int | None:
     """Where Q&A starts in a meeting without a moderator: the first speaker from another firm."""
     for i, turn in enumerate(turns):
-        firm, name = _firm(turn.speaker), f" {_key(turn.speaker)} "
+        firm, name = _firm(turn.speaker), f" {name_key(turn.speaker)} "
         if i and _outside(firm, company) and name not in listed:
             return i
     return None
