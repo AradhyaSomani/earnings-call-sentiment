@@ -52,6 +52,10 @@ scorers:
     batch_size: 16
     max_tokens: 512
 
+embeddings:   # for the evasiveness of answers
+  model: sentence-transformers/all-MiniLM-L6-v2
+  revision: 1110a243fdf4706b3f48f1d95db1a4f5529b4d41
+
 # Companies whose revenue is mostly interest. Insurers, asset managers, exchanges and payment
 # companies are not lenders.
 lenders: [AXISBANK, BAJAJFINSV, BAJAJHFL, BAJFINANCE, BANDHANBNK, BANKBARODA, CANBK, CHOLAFIN, HDFC,

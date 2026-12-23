@@ -102,6 +102,10 @@ def main() -> None:
         table["tone_change_qoq"] = tone_change(table)
         tables.append(table.assign(scorer=store.stem, version=scores.version.iloc[0]))
     features = pd.concat(tables, ignore_index=True)
+    evasive = folder / "evasiveness.parquet"
+    if evasive.exists():
+        by_call = pd.read_parquet(evasive).set_index("call_id").evasiveness
+        features["evasiveness"] = features.call_id.map(by_call).where(features.section == "qa")
     features.to_parquet(folder / "call_features.parquet", index=False)
     raw = signals(features)
     raw.to_parquet(folder / "signals.parquet", index=False)
