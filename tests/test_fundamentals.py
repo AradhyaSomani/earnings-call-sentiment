@@ -1,7 +1,13 @@
 import pandas as pd
 import pytest
 
-from ecs.ingest.fundamentals import first_filings, parse_listing, read_xbrl, year_on_year
+from ecs.ingest.fundamentals import (
+    first_filings,
+    parse_listing,
+    read_xbrl,
+    to_compare,
+    year_on_year,
+)
 
 
 def test_xbrl_uses_the_quarter_and_skips_unused_lines():
@@ -38,7 +44,7 @@ def test_growth_compares_the_same_basis():
     rows = [
         ("X", 2024, 1, False, 100.0, -10.0, "2023-07-20"),
         ("X", 2025, 1, False, 120.0, 5.0, "2024-07-20"),
-        ("X", 2025, 1, True, 500.0, 50.0, "2024-07-19"),
+        ("X", 2025, 1, True, 500.0, 50.0, "2024-07-20"),
     ]
     names = "symbol fiscal_year fiscal_quarter consolidated revenue_cr net_profit_cr announced_at"
     table = year_on_year(pd.DataFrame(rows, columns=names.split()))
@@ -46,4 +52,14 @@ def test_growth_compares_the_same_basis():
     assert not now.consolidated
     assert now.revenue_yoy == pytest.approx(0.2)
     assert now.profit_yoy == pytest.approx(1.5)  # a loss of 10 to a profit of 5
-    assert now.announced_at == "2024-07-19"
+
+
+def test_only_the_filings_worth_comparing_are_read():
+    rows = [("X", 2024, 1, False), ("X", 2025, 1, False), ("X", 2025, 1, True)]
+    rows += [("Y", y, 1, basis) for y in (2024, 2025) for basis in (False, True)]
+    names = ["symbol", "fiscal_year", "fiscal_quarter", "consolidated"]
+    filings = pd.DataFrame(rows, columns=names)
+    wanted = pd.DataFrame([("X", 2025, 1), ("Y", 2025, 1)], columns=names[:3])
+    needed = to_compare(filings, wanted)
+    assert needed[needed.symbol == "X"].consolidated.tolist() == [False, False]
+    assert needed[needed.symbol == "Y"].consolidated.tolist() == [True, True]

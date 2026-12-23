@@ -70,6 +70,20 @@ def first_filings(listing: pd.DataFrame) -> pd.DataFrame:
     return ordered.drop_duplicates([*KEYS, "consolidated"]).reset_index(drop=True)
 
 
+def to_compare(filings: pd.DataFrame, wanted: pd.DataFrame) -> pd.DataFrame:
+    """The filings needed for growth: consolidated ones when a quarter has them for both years,
+    otherwise standalone, otherwise whatever this year has."""
+    last_year = filings[[*KEYS, "consolidated"]].assign(fiscal_year=filings.fiscal_year + 1)
+    now = filings.merge(wanted, on=KEYS)[[*KEYS, "consolidated"]]
+    now = now.merge(last_year, how="left", indicator="paired")
+    now["paired"] = now.paired == "both"
+    basis = now.sort_values(["paired", "consolidated"], ascending=False).drop_duplicates(KEYS)
+    chosen = basis[[*KEYS, "consolidated"]]
+    before = chosen.assign(fiscal_year=chosen.fiscal_year - 1)
+    needed = pd.concat([chosen, before]).drop_duplicates()
+    return filings.merge(needed, on=[*KEYS, "consolidated"])
+
+
 def read_xbrl(body: bytes) -> dict[str, float | None]:
     """Revenue and net profit of the quarter itself, in crore rupees."""
     text = body.decode("utf-8", "ignore")
@@ -101,7 +115,6 @@ def year_on_year(results: pd.DataFrame) -> pd.DataFrame:
     both = results.merge(before, on=[*KEYS, "consolidated"], how="left", suffixes=("", "_before"))
     both["revenue_yoy"] = growth(both.revenue_cr, both.revenue_cr_before)
     both["profit_yoy"] = growth(both.net_profit_cr, both.net_profit_cr_before)
-    both["announced_at"] = both.groupby(KEYS).announced_at.transform("min")
     both["complete"] = both.revenue_yoy.notna() & both.profit_yoy.notna()
     both = both.sort_values(["complete", "consolidated"], ascending=False).drop_duplicates(KEYS)
     columns = [*KEYS, "consolidated", "revenue_cr", "net_profit_cr", "revenue_yoy", "profit_yoy"]
@@ -130,6 +143,8 @@ def main() -> None:
     listing = listing.merge(needed.drop_duplicates(), on=KEYS)
     listing.to_parquet(path("interim") / "results_filings.parquet", index=False)
     filings = first_filings(listing)
+    filings["announced_at"] = filings.groupby(KEYS).announced_at.transform("min")
+    filings = to_compare(filings, wanted)
     print(f"{len(filings)} results to read")
     figures = [read_xbrl(fetcher.get(u, starts_with=b"<") or b"") for u in filings.url]
     results = pd.concat([filings, pd.DataFrame(figures)], axis=1)

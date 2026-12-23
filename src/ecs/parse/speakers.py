@@ -359,14 +359,14 @@ def _first_prompt(turns: list[Turn]) -> int | None:
     if not prompts:
         return None
     first = prompts[0]
+    # An executive who ends a long speech with "now the first question" is still giving remarks.
+    if not by_moderator and len(turns[first].text.split()) > LONG_SPEECH:
+        return first + 1
     # A greeting may announce the Q&A before the remarks are read. Some calls do start with it.
     if _GREETING.search(turns[first].text) and len(prompts) > 1 and prompts[1] <= first + 8:
         between = turns[first + 1 : prompts[1]]
         if any(len(t.text.split()) > 200 for t in between) or len(between) == 1:
             first = prompts[1]
-    # An executive who ends a long speech with "now the first question" is still giving remarks.
-    if not by_moderator and len(turns[first].text.split()) > LONG_SPEECH:
-        first += 1
     return first
 
 
