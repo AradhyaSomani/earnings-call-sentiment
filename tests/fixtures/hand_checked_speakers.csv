@@ -1,0 +1,881 @@
+symbol,fiscal_year,fiscal_quarter,speaker,turns,true_role,qa_starts_at
+ABB,2024,2,Moderator,11,moderator,5
+ABB,2024,2,T. K. Sridhar,23,management,5
+ABB,2024,2,Sanjeev Sharma,5,management,5
+ABB,2024,2,Renu Baid,2,analyst,5
+ABB,2024,2,Kiran Dutt,2,management,5
+ABB,2024,2,Sanjeev Arora,4,management,5
+ABB,2024,2,Amit Mahawar,4,analyst,5
+ABB,2024,2,Balaji,1,management,5
+ABB,2024,2,Mohit Kumar,5,analyst,5
+ABB,2024,2,Ankur Sharma,3,analyst,5
+ABB,2024,2,Aditya Mongia,4,analyst,5
+ABB,2024,2,Jonas Bhutta,1,analyst,5
+ABB,2024,2,Amit,3,analyst,5
+ABB,2024,2,Harshit Patel,2,analyst,5
+ABB,2026,3,Moderator,13,moderator,5
+ABB,2026,3,T. K. Sridhar,10,management,5
+ABB,2026,3,Sanjeev Sharma,13,management,5
+ABB,2026,3,Renu Baid Pugalia,4,analyst,5
+ABB,2026,3,Sanjeev Arora,2,management,5
+ABB,2026,3,Atul Tiwari,3,analyst,5
+ABB,2026,3,Kiran Dutt,2,management,5
+ABB,2026,3,Umesh Raut,1,analyst,5
+ABB,2026,3,Mohit Kumar,1,analyst,5
+ABB,2026,3,Ganesh Kothawade,2,management,5
+ABB,2026,3,Amit Mahawar,1,analyst,5
+ABB,2026,3,G. Balaji,1,management,5
+ABB,2026,3,Sameer Thakur,2,analyst,5
+ABB,2026,3,Management,1,management,5
+ABB,2026,3,Subhadip Mitra,1,analyst,5
+ABB,2026,3,Harshit Patel,1,analyst,5
+ABB,2026,3,Mohit Pandey,1,analyst,5
+ABB,2026,3,Parikshit Kandpal,1,analyst,5
+ABB,2026,3,Registered & Corporate Office,1,none,5
+ABB,2026,3,CIN,1,none,5
+ADANIENSOL,2025,4,Moderator,14,moderator,6
+ADANIENSOL,2025,4,Vijil Jain,1,management,6
+ADANIENSOL,2025,4,Kandarp Patel,34,management,6
+ADANIENSOL,2025,4,Mohit Kumar,6,analyst,6
+ADANIENSOL,2025,4,Dhananjai Bagrodia,4,analyst,6
+ADANIENSOL,2025,4,Dhruv Muchhal,7,analyst,6
+ADANIENSOL,2025,4,Kunjal Mehta,28,management,6
+ADANIENSOL,2025,4,Anuj Upadhyay,9,analyst,6
+ADANIENSOL,2025,4,Xinran Pan,5,analyst,6
+ADANIENSOL,2025,4,Anupam Misra,5,management,6
+ADANIENSOL,2025,4,Nikhil Nigania,4,analyst,6
+ADANIENSOL,2025,4,Sumit Jain,14,analyst,6
+ADANIENSOL,2025,4,Ashwani Sharma,3,analyst,6
+ADANIGREEN,2026,2,Moderator,14,moderator,5
+ADANIGREEN,2026,2,Sabri Hazarika,1,moderator,5
+ADANIGREEN,2026,2,Viral Raval,7,management,5
+ADANIGREEN,2026,2,Ashish Khanna,44,management,5
+ADANIGREEN,2026,2,Anuj Upadhyay,5,analyst,5
+ADANIGREEN,2026,2,Saurabh Shah,10,management,5
+ADANIGREEN,2026,2,Puneet Gulati,16,analyst,5
+ADANIGREEN,2026,2,Raj Kumar Jain,8,management,5
+ADANIGREEN,2026,2,Manish Somaiya,7,analyst,5
+ADANIGREEN,2026,2,Mohit Kumar,9,analyst,5
+ADANIGREEN,2026,2,Aniket Mittal,5,analyst,5
+ADANIGREEN,2026,2,Bharani V,5,analyst,5
+ADANIGREEN,2026,2,Management,11,management,5
+ADANIGREEN,2026,2,Nikhil Nigania,8,analyst,5
+ADANIGREEN,2026,2,Baiju Joshi,1,analyst,5
+ADANIGREEN,2026,2,Bhavik Shah,3,analyst,5
+ADANIGREEN,2026,2,Siddhanth K,10,analyst,5
+ADANIPORTS,2023,1,Moderator,15,moderator,9
+ADANIPORTS,2023,1,Priyankar Biswas,1,moderator,9
+ADANIPORTS,2023,1,Karan Adani,29,management,9
+ADANIPORTS,2023,1,Subrata Tripathy,9,management,9
+ADANIPORTS,2023,1,Vikram Jaisinghani,2,management,9
+ADANIPORTS,2023,1,Charanjit Singh,8,management,9
+ADANIPORTS,2023,1,D. Muthukumaran,1,management,9
+ADANIPORTS,2023,1,Sumit Kishore,4,analyst,9
+ADANIPORTS,2023,1,Mohit Kumar,6,analyst,9
+ADANIPORTS,2023,1,Ashish Shah,4,analyst,9
+ADANIPORTS,2023,1,Girish,4,analyst,9
+ADANIPORTS,2023,1,Abhiram Iyer,2,analyst,9
+ADANIPORTS,2023,1,Swarnim Maheshwari,4,analyst,9
+ADANIPORTS,2023,1,Sanjay H Parekh,3,analyst,9
+ADANIPORTS,2023,1,Lokesh Garg,4,analyst,9
+ADANIPORTS,2023,1,Abhishek Nigam,3,analyst,9
+ADANIPORTS,2023,1,Vijay Kumar Barni,3,analyst,9
+ADANIPORTS,2023,1,Pulkit Patni,4,analyst,9
+AMBUJACEM,2026,3,Moderator,17,moderator,5
+AMBUJACEM,2026,3,Krupal Maniar,1,management,5
+AMBUJACEM,2026,3,Deepak Balwani,2,management,5
+AMBUJACEM,2026,3,Vinod Bahety,65,management,5
+AMBUJACEM,2026,3,Navin Sahadeo,2,analyst,5
+AMBUJACEM,2026,3,Ritesh Shah,5,analyst,5
+AMBUJACEM,2026,3,Rohit Soni,12,management,5
+AMBUJACEM,2026,3,Rahul Gupta,8,analyst,5
+AMBUJACEM,2026,3,Siddharth Mehrotra,5,analyst,5
+AMBUJACEM,2026,3,Amit Murarka,4,analyst,5
+AMBUJACEM,2026,3,Raashi,6,analyst,5
+AMBUJACEM,2026,3,Jyoti Gupta,4,analyst,5
+AMBUJACEM,2026,3,Jashandeep Singh Chadha,2,analyst,5
+AMBUJACEM,2026,3,Prateek Kumar,2,analyst,5
+AMBUJACEM,2026,3,Ashish Jain,6,analyst,5
+AMBUJACEM,2026,3,Pinakin,2,analyst,5
+AMBUJACEM,2026,3,Rajesh Ravi,9,analyst,5
+AMBUJACEM,2026,3,Kunal Shah,4,analyst,5
+ATGL,2025,1,Moderator,6,moderator,3
+ATGL,2025,1,Suresh Manglani,10,management,3
+ATGL,2025,1,Kirtan Mehta,4,analyst,3
+ATGL,2025,1,Rahul Bhatia,6,management,3
+ATGL,2025,1,Nitin Tiwari,7,analyst,3
+ATGL,2025,1,Parag Parikh,3,management,3
+ATGL,2025,1,Arya Patel,2,analyst,3
+ATGL,2025,1,R.G. Singh,1,management,3
+BAJAJ-AUTO,2025,3,Moderator,11,moderator,6
+BAJAJ-AUTO,2025,3,Anand Newar,3,management,6
+BAJAJ-AUTO,2025,3,Rakesh Sharma,23,management,6
+BAJAJ-AUTO,2025,3,Dinesh Thapar,14,management,6
+BAJAJ-AUTO,2025,3,Chandramouli,4,analyst,6
+BAJAJ-AUTO,2025,3,Gunjan,5,analyst,6
+BAJAJ-AUTO,2025,3,Raghunandhan NL,1,analyst,6
+BAJAJ-AUTO,2025,3,Raghunandhan L.,3,analyst,6
+BAJAJ-AUTO,2025,3,Raghunandhan L,1,analyst,6
+BAJAJ-AUTO,2025,3,Amyn Pirani,3,analyst,6
+BAJAJ-AUTO,2025,3,Jinesh Gandhi,5,analyst,6
+BAJAJ-AUTO,2025,3,Vipul Agrawal,3,analyst,6
+BAJAJ-AUTO,2025,3,Pramod Kumar,7,analyst,6
+BAJAJ-AUTO,2025,3,Kapil,7,analyst,6
+BANKBARODA,2025,1,Moderator,9,moderator,5
+BANKBARODA,2025,1,Mr. Debadatta Chand,33,management,5
+BANKBARODA,2025,1,Mr. Manoj Chayani,4,management,5
+BANKBARODA,2025,1,Mr. Rikin Shah,4,analyst,5
+BANKBARODA,2025,1,Mr. Lalit Tyagi,3,management,5
+BANKBARODA,2025,1,Mr. Ashok Ajmera,6,analyst,5
+BANKBARODA,2025,1,Mr. Kunal Shah,6,analyst,5
+BANKBARODA,2025,1,Mr. Lal Singh,1,management,5
+BANKBARODA,2025,1,Ms. Mahrukh Adajania,5,analyst,5
+BANKBARODA,2025,1,Mr. Jai Mundra,1,analyst,5
+BANKBARODA,2025,1,Mr. Pritesh Mashru,1,analyst,5
+BANKBARODA,2025,1,Mr. Rakesh Kumar,6,analyst,5
+BANKBARODA,2026,1,Moderator,9,moderator,5
+BANKBARODA,2026,1,Mr. Debadatta Chand,48,management,5
+BANKBARODA,2026,1,Mr. IVL Sridhar,6,management,5
+BANKBARODA,2026,1,Mr. Rikin Shah,4,analyst,5
+BANKBARODA,2026,1,Mr. Ashok Ajmera,6,analyst,5
+BANKBARODA,2026,1,Mr. Lal Singh,3,management,5
+BANKBARODA,2026,1,Mr. Kunal Shah,9,analyst,5
+BANKBARODA,2026,1,Mr. Bhavik Shah,5,analyst,5
+BANKBARODA,2026,1,Mr. Lalit Tyagi,4,management,5
+BANKBARODA,2026,1,Ms. Beena Vaheed,1,management,5
+BANKBARODA,2026,1,Mr. Ankit Bihani,4,analyst,5
+BANKBARODA,2026,1,Mr. Sushil Choksi,9,analyst,5
+BANKBARODA,2026,1,Mr. Jay Mundra,8,analyst,5
+BANKBARODA,2026,4,Moderator,13,moderator,7
+BANKBARODA,2026,4,Dr. Debadatta Chand,42,management,7
+BANKBARODA,2026,4,Mr. IVL Sridhar,4,management,7
+BANKBARODA,2026,4,Mr. Rikin Shah,7,analyst,7
+BANKBARODA,2026,4,Ms. Beena Vaheed,1,management,7
+BANKBARODA,2026,4,Mr. Jayant Kharote,7,analyst,7
+BANKBARODA,2026,4,Mr. Kunal Shah,9,analyst,7
+BANKBARODA,2026,4,Mr. Parth Gutka,4,analyst,7
+BANKBARODA,2026,4,Mr. Ankit Bihani,5,analyst,7
+BANKBARODA,2026,4,Mr. Lalit Tyagi,3,management,7
+BANKBARODA,2026,4,Rikin Shah,1,analyst,7
+BANKBARODA,2026,4,Mr. Jay Mundra,10,analyst,7
+BRITANNIA,2023,1,Moderator,13,moderator,6
+BRITANNIA,2023,1,Mayank Mundra,2,management,6
+BRITANNIA,2023,1,Varun Berry,35,management,6
+BRITANNIA,2023,1,Amit Doshi,2,management,6
+BRITANNIA,2023,1,Avnish Rao,4,analyst,6
+BRITANNIA,2023,1,Vipin Kataria,2,management,6
+BRITANNIA,2023,1,Abneesh Roy,1,analyst,6
+BRITANNIA,2023,1,Avi Mehta,3,analyst,6
+BRITANNIA,2023,1,N. Venkataraman,1,management,6
+BRITANNIA,2023,1,Percy Panthaki,5,analyst,6
+BRITANNIA,2023,1,Shirish Pardeshi,6,analyst,6
+BRITANNIA,2023,1,Varun Singh,3,analyst,6
+BRITANNIA,2023,1,N Venkataraman,1,management,6
+BRITANNIA,2023,1,Latika Chopra,5,analyst,6
+BRITANNIA,2023,1,Chinmay Gandre,3,analyst,6
+BRITANNIA,2023,1,Alok Shah,3,analyst,6
+BRITANNIA,2023,1,Hasmukh,1,analyst,6
+DIVISLAB,2024,4,Moderator,18,moderator,6
+DIVISLAB,2024,4,M. Satish Choudhury,3,management,6
+DIVISLAB,2024,4,Dr. Kiran S. Divi,33,management,6
+DIVISLAB,2024,4,Nilima Prasad Divi,26,management,6
+DIVISLAB,2024,4,Neha Manpuria,4,analyst,6
+DIVISLAB,2024,4,Surya Narayan Patra,8,analyst,6
+DIVISLAB,2024,4,Amey Chalke,3,analyst,6
+DIVISLAB,2024,4,Shyam Srinivasan,7,analyst,6
+DIVISLAB,2024,4,Damayanti Kerai,3,analyst,6
+DIVISLAB,2024,4,Tushar Manudhane,8,analyst,6
+DIVISLAB,2024,4,Ritika,6,analyst,6
+DIVISLAB,2024,4,Sanjay Kular,2,analyst,6
+DIVISLAB,2024,4,Vinay Bafna,5,analyst,6
+DIVISLAB,2024,4,Hrishit U. Jhaveri,3,analyst,6
+DIVISLAB,2024,4,Vivek Gautam,3,analyst,6
+DIVISLAB,2024,4,Nitin Agarwal,6,analyst,6
+ETERNAL,2024,1,Moderator,15,moderator,1
+ETERNAL,2024,1,Sachin Salgaonkar,6,analyst,1
+ETERNAL,2024,1,Akshant Goyal,37,management,1
+ETERNAL,2024,1,Albinder Singh Dhindsa,8,management,1
+ETERNAL,2024,1,Vijit Jain,5,analyst,1
+ETERNAL,2024,1,Swapnil Potdukhe,6,analyst,1
+ETERNAL,2024,1,Manish Adukia,5,analyst,1
+ETERNAL,2024,1,Gaurav Rateria,5,analyst,1
+ETERNAL,2024,1,Sudheer Guntupalli,4,analyst,1
+ETERNAL,2024,1,Mukul Garg,2,analyst,1
+ETERNAL,2024,1,Vivek Maheshwari,7,analyst,1
+ETERNAL,2024,1,Ashwin Mehta,4,analyst,1
+ETERNAL,2024,1,Nikhil Choudhary,4,analyst,1
+ETERNAL,2024,1,Albinder Singh Dhinda,1,management,1
+ETERNAL,2024,1,Kunal Swarup,4,management,1
+ETERNAL,2024,1,Dipesh Mehta,2,analyst,1
+ETERNAL,2024,1,Manish Poddar,6,analyst,1
+ETERNAL,2024,1,Niket Shah,3,analyst,1
+GAIL,2025,4,Sandeep Kumar Gupta,14,management,3
+GAIL,2025,4,CGD,1,management,3
+GAIL,2025,4,Abhishek,12,moderator,3
+GAIL,2025,4,Puneet Gulati,5,analyst,3
+GAIL,2025,4,Rakesh Kumar Jain,24,management,3
+GAIL,2025,4,Nitin,7,analyst,3
+GAIL,2025,4,Sanjay Kumar,14,management,3
+GAIL,2025,4,Maulik Patel,7,analyst,3
+GAIL,2025,4,Vivek,6,analyst,3
+GAIL,2025,4,Probal Sen,5,analyst,3
+GAIL,2025,4,Prabal Sen,1,analyst,3
+GAIL,2025,4,Varatharajan,11,analyst,3
+GAIL,2025,4,RK Jain,1,analyst,3
+GAIL,2025,4,S. Ramesh,4,analyst,3
+GAIL,2025,4,Sabri Hazarika,3,analyst,3
+GAIL,2025,4,Gagan Dixit,3,analyst,3
+GODREJCP,2025,3,Moderator,16,moderator,4
+GODREJCP,2025,3,Vishal Kedia,2,management,4
+GODREJCP,2025,3,Sudhir Sitapati,55,management,4
+GODREJCP,2025,3,Abneesh Roy,3,analyst,4
+GODREJCP,2025,3,Avneesh Roy,1,analyst,4
+GODREJCP,2025,3,Vivek,7,analyst,4
+GODREJCP,2025,3,Harit,5,analyst,4
+GODREJCP,2025,3,Avi,4,analyst,4
+GODREJCP,2025,3,Karthik Chellappa,3,analyst,4
+GODREJCP,2025,3,Arnab Mitra,3,analyst,4
+GODREJCP,2025,3,Percy,11,analyst,4
+GODREJCP,2025,3,Jitendra Arora,2,analyst,4
+GODREJCP,2025,3,Akshen,2,analyst,4
+GODREJCP,2025,3,Kunal Vora,4,analyst,4
+GODREJCP,2025,3,Aditya Soman,1,analyst,4
+GODREJCP,2025,3,Lokesh Gusain,3,analyst,4
+GODREJCP,2025,3,Sheela Rathi,5,analyst,4
+HAVELLS,2023,4,Moderator,23,moderator,4
+HAVELLS,2023,4,Rahul Agarwal,1,moderator,4
+HAVELLS,2023,4,Anil Rai Gupta,60,management,4
+HAVELLS,2023,4,Ravi Swaminathan,3,analyst,4
+HAVELLS,2023,4,Renu,3,analyst,4
+HAVELLS,2023,4,Siddhartha Bera,3,analyst,4
+HAVELLS,2023,4,Sonali Salgaonkar,7,analyst,4
+HAVELLS,2023,4,Rajiv Goel,6,management,4
+HAVELLS,2023,4,Latika Chopra,4,analyst,4
+HAVELLS,2023,4,Charanjit Singh,2,analyst,4
+HAVELLS,2023,4,Swati Jhunjhunwala,4,analyst,4
+HAVELLS,2023,4,Abhijit Akella,4,analyst,4
+HAVELLS,2023,4,Aakash Javeri,2,analyst,4
+HAVELLS,2023,4,Achal Lohade,7,analyst,4
+HAVELLS,2023,4,Aniruddha Joshi,1,analyst,4
+HAVELLS,2023,4,Abhilash Satale,2,analyst,4
+HAVELLS,2023,4,Alok Deshpande,2,analyst,4
+HAVELLS,2023,4,Akshen Thakkar,2,analyst,4
+HAVELLS,2023,4,Indrajit Agarwal,2,analyst,4
+HAVELLS,2023,4,Pulkit Patni,2,analyst,4
+HAVELLS,2023,4,Rakesh Roy,3,analyst,4
+HAVELLS,2023,4,Amit Bhinde,3,analyst,4
+HAVELLS,2023,4,Amit Mahawar,3,analyst,4
+HAVELLS,2025,3,Moderator,20,moderator,4
+HAVELLS,2025,3,Aniruddha Joshi,1,moderator,4
+HAVELLS,2025,3,Anil Rai Gupta,29,management,4
+HAVELLS,2025,3,Ravi Swaminathan,4,analyst,4
+HAVELLS,2025,3,Natasha Jain,4,analyst,4
+HAVELLS,2025,3,Rajiv Goel,28,management,4
+HAVELLS,2025,3,Rahul Agarwal,6,analyst,4
+HAVELLS,2025,3,Sonali Salgaonkar,8,analyst,4
+HAVELLS,2025,3,Renu,5,analyst,4
+HAVELLS,2025,3,Kunal Sheth,5,analyst,4
+HAVELLS,2025,3,Praveen Sahay,3,analyst,4
+HAVELLS,2025,3,Charanjit,3,analyst,4
+HAVELLS,2025,3,Achal Lohade,5,analyst,4
+HAVELLS,2025,3,Akshay Gattani,3,analyst,4
+HAVELLS,2025,3,Shrinidhi Karlekar,5,analyst,4
+HAVELLS,2025,3,Pranay Chatterjee,3,analyst,4
+HAVELLS,2025,3,Umang Mehta,2,analyst,4
+HAVELLS,2025,3,Tavishi Mehta,2,analyst,4
+HAVELLS,2025,3,Chaitanya,3,analyst,4
+HAVELLS,2025,3,Nirransh Jain,3,analyst,4
+HAVELLS,2026,3,Moderator,15,moderator,4
+HAVELLS,2026,3,Aniruddha Joshi,1,moderator,4
+HAVELLS,2026,3,Anil Rai Gupta,27,management,4
+HAVELLS,2026,3,Sucrit D. Patil,2,analyst,4
+HAVELLS,2026,3,Nattasha Jain,1,analyst,4
+HAVELLS,2026,3,Natasha Jain,2,analyst,4
+HAVELLS,2026,3,Aditya Bhartia,3,analyst,4
+HAVELLS,2026,3,Rahul Agarwal,4,analyst,4
+HAVELLS,2026,3,Latika Chopra,3,analyst,4
+HAVELLS,2026,3,Rajiv Goel,12,management,4
+HAVELLS,2026,3,Siddhartha Bera,1,analyst,4
+HAVELLS,2026,3,Praveen Sahay,5,analyst,4
+HAVELLS,2026,3,Achal Lohade,4,analyst,4
+HAVELLS,2026,3,Ashish Kanodia,3,analyst,4
+HAVELLS,2026,3,Karan Gupta,4,analyst,4
+HAVELLS,2026,3,Pulkit Patni,1,analyst,4
+HAVELLS,2026,3,Renu,4,analyst,4
+HAVELLS,2026,4,Moderator,16,moderator,4
+HAVELLS,2026,4,Umang Mehta,1,moderator,4
+HAVELLS,2026,4,Anil Rai Gupta,41,management,4
+HAVELLS,2026,4,Ravi Swaminathan,5,analyst,4
+HAVELLS,2026,4,Natasha Jain,9,analyst,4
+HAVELLS,2026,4,Rahul Agarwal,5,analyst,4
+HAVELLS,2026,4,Aniruddha Joshi,5,analyst,4
+HAVELLS,2026,4,Balasubramanian,2,analyst,4
+HAVELLS,2026,4,Rajiv Goel,3,management,4
+HAVELLS,2026,4,Siddhartha Bera,3,analyst,4
+HAVELLS,2026,4,Aditya Bhartia,1,analyst,4
+HAVELLS,2026,4,Renu Baid,6,analyst,4
+HAVELLS,2026,4,Praveen Sahay,4,analyst,4
+HAVELLS,2026,4,Pulkit Patni,2,analyst,4
+HAVELLS,2026,4,Achal Lohade,6,analyst,4
+HAVELLS,2026,4,Ashish Kanodia,1,analyst,4
+HCLTECH,2024,2,Moderator,12,moderator,5
+HCLTECH,2024,2,Sanjay Mendiratta,1,management,5
+HCLTECH,2024,2,C. Vijayakumar,10,management,5
+HCLTECH,2024,2,Prateek Aggarwal,8,management,5
+HCLTECH,2024,2,Vibhor Singhal,2,analyst,5
+HCLTECH,2024,2,Sudheer Guntupalli,1,analyst,5
+HCLTECH,2024,2,Gaurav Rateria,1,analyst,5
+HCLTECH,2024,2,Surendra Goel,1,analyst,5
+HCLTECH,2024,2,Ravi Menon,2,analyst,5
+HCLTECH,2024,2,Sandeep Shah,1,analyst,5
+HCLTECH,2024,2,Nitin Padmanabhan,1,analyst,5
+HCLTECH,2024,2,Ashwin Mehta,1,analyst,5
+HCLTECH,2024,2,Ramachandran S.,1,management,5
+HCLTECH,2024,2,Chirag Kachhadiya,1,analyst,5
+HCLTECH,2024,4,Moderator,9,moderator,5
+HCLTECH,2024,4,Nitin Mohta,1,management,5
+HCLTECH,2024,4,C. Vijayakumar,19,management,5
+HCLTECH,2024,4,Prateek Aggarwal,6,management,5
+HCLTECH,2024,4,Kawaljeet Saluja,2,analyst,5
+HCLTECH,2024,4,Gaurav Rateria,1,analyst,5
+HCLTECH,2024,4,Ravi Menon,5,analyst,5
+HCLTECH,2024,4,Vibhor Singhal,3,analyst,5
+HCLTECH,2024,4,Surendra Goyal,3,analyst,5
+HCLTECH,2024,4,Ankur Rudra,4,analyst,5
+HDFCBANK,2024,2,Moderator,16,moderator,5
+HDFCBANK,2024,2,Srinivasan Vaidyanathan,34,management,5
+HDFCBANK,2024,2,Sashidhar Jagdishan,1,management,5
+HDFCBANK,2024,2,Mahrukh Adajania,4,analyst,5
+HDFCBANK,2024,2,Management,1,management,5
+HDFCBANK,2024,2,Kunal Shah,4,analyst,5
+HDFCBANK,2024,2,Parag Thakkar,4,analyst,5
+HDFCBANK,2024,2,Atul Mehra,3,analyst,5
+HDFCBANK,2024,2,Suresh Ganapathy,3,analyst,5
+HDFCBANK,2024,2,Abhishek,4,analyst,5
+HDFCBANK,2024,2,Rajiv Pathak,1,analyst,5
+HDFCBANK,2024,2,Saurabh Kumar,2,analyst,5
+HDFCBANK,2024,2,Piran Engineer,3,analyst,5
+HDFCBANK,2024,2,Manish Shukla,4,analyst,5
+HDFCBANK,2025,2,Moderator,16,moderator,5
+HDFCBANK,2025,2,Srinivasan Vaidyanathan,32,management,5
+HDFCBANK,2025,2,Sashidhar Jagdishan,7,management,5
+HDFCBANK,2025,2,Mahrukh Adajania,3,analyst,5
+HDFCBANK,2025,2,Kunal Shah,2,analyst,5
+HDFCBANK,2025,2,Gaurav Singhal,1,analyst,5
+HDFCBANK,2025,2,Pranav G,1,analyst,5
+HDFCBANK,2025,2,Rahul Jain,4,analyst,5
+HDFCBANK,2025,2,Rikin Shah,1,analyst,5
+HDFCBANK,2025,2,Abhijith,2,analyst,5
+HDFCBANK,2025,2,M B Mahesh,4,analyst,5
+HDFCBANK,2025,2,M. B. Mahesh,1,analyst,5
+HDFCBANK,2025,2,Saurabh Kumar,2,analyst,5
+HDFCBANK,2025,2,Abhishek Muraraka,5,analyst,5
+HDFCBANK,2025,2,Prakhar Sharma,2,analyst,5
+HDFCBANK,2025,2,Chintan Joshi,4,analyst,5
+HDFCBANK,2025,2,Manish Shukla,4,analyst,5
+HDFCLIFE,2025,4,Vibha Padalkar,13,management,3
+HDFCLIFE,2025,4,Other Updates,1,management,3
+HDFCLIFE,2025,4,Moderator,13,moderator,3
+HDFCLIFE,2025,4,Avinash Singh,3,analyst,3
+HDFCLIFE,2025,4,Eshwari Murugan,4,management,3
+HDFCLIFE,2025,4,Niraj Shah,15,management,3
+HDFCLIFE,2025,4,Madhukar Ladha,1,analyst,3
+HDFCLIFE,2025,4,Nidhesh Jain,3,analyst,3
+HDFCLIFE,2025,4,Vineet Arora,7,management,3
+HDFCLIFE,2025,4,Dhaval,1,analyst,3
+HDFCLIFE,2025,4,Dipanjan Ghosh,1,analyst,3
+HDFCLIFE,2025,4,Shreya Shivani,3,analyst,3
+HDFCLIFE,2025,4,Supratim Datta,2,analyst,3
+HDFCLIFE,2025,4,Sanketh Godha,3,analyst,3
+HDFCLIFE,2025,4,Nitin Jain,2,analyst,3
+HDFCLIFE,2025,4,Aditi Joshi,1,analyst,3
+HDFCLIFE,2025,4,Prayesh Jain,2,analyst,3
+HDFCLIFE,2025,4,Neeraj Toshniwal,2,analyst,3
+HINDUNILVR,2024,3,Moderator,12,moderator,6
+HINDUNILVR,2024,3,A. Ravishankar,3,management,6
+HINDUNILVR,2024,3,Rohit Jawa,11,management,6
+HINDUNILVR,2024,3,Ritesh Tiwari,22,management,6
+HINDUNILVR,2024,3,Abneesh Roy,4,analyst,6
+HINDUNILVR,2024,3,Vivek Maheshwari,4,analyst,6
+HINDUNILVR,2024,3,Manoj Menon,4,analyst,6
+HINDUNILVR,2024,3,Avi Mehta,2,analyst,6
+HINDUNILVR,2024,3,Aditya Soman,2,analyst,6
+HINDUNILVR,2024,3,Mihir Shah,3,analyst,6
+HINDUNILVR,2024,3,Jitendra Arora,5,analyst,6
+HINDUNILVR,2024,3,Krishnan S.,2,analyst,6
+HINDUNILVR,2024,3,Sheela Rathi,2,analyst,6
+HINDUNILVR,2026,1,Moderator,11,moderator,8
+HINDUNILVR,2026,1,Yogesh Mulgaonkar,3,management,8
+HINDUNILVR,2026,1,Rohit Jawa,25,management,8
+HINDUNILVR,2026,1,Priya Nair,2,management,8
+HINDUNILVR,2026,1,Ritesh Tiwari,21,management,8
+HINDUNILVR,2026,1,Abneesh Roy,4,analyst,8
+HINDUNILVR,2026,1,Arnab Mitra,3,analyst,8
+HINDUNILVR,2026,1,Latika Chopra,2,analyst,8
+HINDUNILVR,2026,1,Laitka Chopra,1,analyst,8
+HINDUNILVR,2026,1,Manoj Menon,7,analyst,8
+HINDUNILVR,2026,1,Vivek,5,analyst,8
+HINDUNILVR,2026,1,Amit,4,analyst,8
+HINDUNILVR,2026,1,Percy Panthaki,7,analyst,8
+HINDUNILVR,2026,1,Mihir Shah,3,analyst,8
+ICICIBANK,2026,4,Moderator,22,moderator,6
+ICICIBANK,2026,4,Mr. Bakhshi,1,management,6
+ICICIBANK,2026,4,Anindya,1,management,6
+ICICIBANK,2026,4,Jayant Kharote,2,analyst,6
+ICICIBANK,2026,4,Kunal Shah,5,analyst,6
+ICICIBANK,2026,4,Anindya Banerjee,28,management,6
+ICICIBANK,2026,4,Nitin Aggarwal,4,analyst,6
+ICICIBANK,2026,4,Mahrukh Adajania,2,analyst,6
+ICICIBANK,2026,4,Seshadri Sen,3,analyst,6
+ICICIBANK,2026,4,Rikin Shah,4,analyst,6
+ICICIBANK,2026,4,Param Subramanian,4,analyst,6
+ICICIBANK,2026,4,Piran Engineer,10,analyst,6
+ICICIBANK,2026,4,Chintan,6,analyst,6
+ICICIGI,2026,2,Moderator,10,moderator,4
+ICICIGI,2026,2,Sanjeev Mantri,9,management,4
+ICICIGI,2026,2,Gopal Balachandran,21,management,4
+ICICIGI,2026,2,Prayesh Jain,3,analyst,4
+ICICIGI,2026,2,Madhukar Ladha,2,analyst,4
+ICICIGI,2026,2,Sanket Godha,3,analyst,4
+ICICIGI,2026,2,Nidhesh,3,analyst,4
+ICICIGI,2026,2,Avinash Singh,3,analyst,4
+ICICIGI,2026,2,Shreya Shivani,3,analyst,4
+ICICIGI,2026,2,Neeraj Toshniwal,5,analyst,4
+INDIGO,2026,4,Operator,1,moderator,6
+INDIGO,2026,4,Richa Chhabra,2,management,6
+INDIGO,2026,4,Rahul Bhatia,9,management,6
+INDIGO,2026,4,Gaurav Negi,20,management,6
+INDIGO,2026,4,Moderator,18,moderator,6
+INDIGO,2026,4,Binay Singh,2,analyst,6
+INDIGO,2026,4,Arvind Sharma,3,analyst,6
+INDIGO,2026,4,Amyn Pirani,2,analyst,6
+INDIGO,2026,4,Achal Kumar,2,analyst,6
+INDIGO,2026,4,Aditya Mongia,2,analyst,6
+INDIGO,2026,4,Management,2,management,6
+INDIGO,2026,4,Pramod Kumar,6,analyst,6
+INDIGO,2026,4,Krupashankar,3,analyst,6
+INDIGO,2026,4,Prateek Kumar,2,analyst,6
+INDIGO,2026,4,Ankur Periwal,2,analyst,6
+INDIGO,2026,4,Sabri Hazarika,2,analyst,6
+INDIGO,2026,4,Jinesh Joshi,2,analyst,6
+INDIGO,2026,4,Karan Khanna,3,analyst,6
+KOTAKBANK,2023,1,Moderator,11,moderator,13
+KOTAKBANK,2023,1,Uday Kotak,24,management,13
+KOTAKBANK,2023,1,Jaimin Bhatt,7,management,13
+KOTAKBANK,2023,1,KVS Manian,2,management,13
+KOTAKBANK,2023,1,D. Kannan,2,management,13
+KOTAKBANK,2023,1,Shanti Ekambaram,7,management,13
+KOTAKBANK,2023,1,Dipak Gupta,6,management,13
+KOTAKBANK,2023,1,Gaurang Shah,1,management,13
+KOTAKBANK,2023,1,Nilesh Shah,1,management,13
+KOTAKBANK,2023,1,Rahul Jain,7,analyst,13
+KOTAKBANK,2023,1,Adarsh Parasrampuria,1,analyst,13
+KOTAKBANK,2023,1,Virat Diwanji,1,management,13
+KOTAKBANK,2023,1,Mahrukh Adajania,5,analyst,13
+KOTAKBANK,2023,1,Shubhranshu Mishra,3,analyst,13
+KOTAKBANK,2023,1,Saurabh Kumar,4,analyst,13
+KOTAKBANK,2023,1,Paul Parambi,2,management,13
+KOTAKBANK,2023,1,Kunal Shah,5,analyst,13
+KOTAKBANK,2023,1,Sumeet Kariwala,3,analyst,13
+KOTAKBANK,2023,1,Praful Kumar,2,analyst,13
+KOTAKBANK,2026,1,Moderator,11,moderator,11
+KOTAKBANK,2026,1,Ashok Vaswani,21,management,11
+KOTAKBANK,2026,1,Devang Gheewalla,20,management,11
+KOTAKBANK,2026,1,"First, NIM",1,management,11
+KOTAKBANK,2026,1,Shanti Ekambaram,9,management,11
+KOTAKBANK,2026,1,Business Banking,1,management,11
+KOTAKBANK,2026,1,Construction Equipment and Commercial Vehicles,1,management,11
+KOTAKBANK,2026,1,Tractor Finance,1,management,11
+KOTAKBANK,2026,1,Microcredit,1,management,11
+KOTAKBANK,2026,1,Agri SME,1,management,11
+KOTAKBANK,2026,1,Kunal Shah,5,analyst,11
+KOTAKBANK,2026,1,Mahrukh Adajania,4,analyst,11
+KOTAKBANK,2026,1,Chintan,6,analyst,11
+KOTAKBANK,2026,1,Nilesh Shah,1,management,11
+KOTAKBANK,2026,1,Sumeet Kariwala,3,analyst,11
+KOTAKBANK,2026,1,Piran Engineer,5,analyst,11
+KOTAKBANK,2026,1,Manish Kothari,1,management,11
+KOTAKBANK,2026,1,Harsh Modi,4,analyst,11
+KOTAKBANK,2026,1,Jay,1,analyst,11
+KOTAKBANK,2026,1,Zhixuan Gao,4,analyst,11
+LICI,2025,2,Moderator,11,moderator,3
+LICI,2025,2,Siddhartha Mohanty,7,management,3
+LICI,2025,2,Avinash,2,analyst,3
+LICI,2025,2,K.R. Ashok,2,management,3
+LICI,2025,2,Dinesh Pant,15,management,3
+LICI,2025,2,Uday Pai,1,analyst,3
+LICI,2025,2,Management,1,management,3
+LICI,2025,2,Supratim Datta,3,analyst,3
+LICI,2025,2,Aditi Joshi,4,analyst,3
+LICI,2025,2,K. R. Ashok,6,management,3
+LICI,2025,2,Gaurav Jain,7,analyst,3
+LICI,2025,2,Hemant Buch,1,management,3
+LICI,2025,2,Prayesh Jain,6,analyst,3
+LICI,2025,2,Dipanjan Ghosh,3,analyst,3
+NAUKRI,2024,3,Vivek Aggarwal,10,management,4
+NAUKRI,2024,3,Hitesh Oberoi,46,management,4
+NAUKRI,2024,3,Moderator,12,moderator,4
+NAUKRI,2024,3,"Vivekanand, Ambit Capital",4,analyst,4
+NAUKRI,2024,3,"Nitin Jain, Fairview Investment",21,analyst,4
+NAUKRI,2024,3,"Mr. Nitin Jain, Fairview Investment",1,analyst,4
+NAUKRI,2024,3,"Vijit Jain, Citi",5,analyst,4
+NAUKRI,2024,3,Sanjeev Bikhchandani,16,management,4
+NAUKRI,2024,3,"Jaideep, Ascent Capital",8,analyst,4
+NAUKRI,2024,3,Aditya,6,analyst,4
+NAUKRI,2024,3,Nitin Sharma,3,analyst,4
+NAUKRI,2024,3,"Vikrant Gupta, ICICI Prudential",3,analyst,4
+NAUKRI,2024,3,"Nikhil Chaudhary, Nuvama",3,analyst,4
+NAUKRI,2024,3,Mr. Hitesh Oberoi,1,management,4
+NAUKRI,2024,3,"Salil Desai, Marcellus Investment Managers",10,analyst,4
+NAUKRI,2024,3,Salil Desai,1,analyst,4
+NAUKRI,2024,3,"Vivek, Ambit Capital",7,analyst,4
+NESTLEIND,2025,3,Ajay Bajaj,6,management,5
+NESTLEIND,2025,3,Simar Preet Kahlon,1,management,5
+NESTLEIND,2025,3,Suresh Narayanan,19,management,5
+NESTLEIND,2025,3,Mihir,2,analyst,5
+NESTLEIND,2025,3,Abneesh,3,analyst,5
+NESTLEIND,2025,3,Latika,4,analyst,5
+NESTLEIND,2025,3,Arnab,3,analyst,5
+NESTLEIND,2025,3,Moderator,3,moderator,5
+NESTLEIND,2025,3,Awais Bakshi,1,analyst,5
+NESTLEIND,2025,3,Harit Kapoor,1,analyst,5
+NESTLEIND,2025,3,Questioner,1,analyst,5
+NESTLEIND,2025,3,Avi Mehta,3,analyst,5
+ONGC,2025,4,Moderator,10,moderator,4
+ONGC,2025,4,Vivek Tongaonkar,3,management,4
+ONGC,2025,4,Arun Kumar Singh,26,management,4
+ONGC,2025,4,Probal Sen,11,analyst,4
+ONGC,2025,4,Bhaskar Chakraborty,4,analyst,4
+ONGC,2025,4,Mayank Maheswari,4,analyst,4
+ONGC,2025,4,Sabri Hazarika,3,analyst,4
+ONGC,2025,4,Varatharajan Sivasankaran,6,analyst,4
+ONGC,2025,4,Rajarshi Gupta,3,management,4
+ONGC,2025,4,Gagan Dixit,3,analyst,4
+ONGC,2025,4,Prakash Joshi,5,management,4
+ONGC,2025,4,Hardik Solanki,7,analyst,4
+PIDILITIND,2026,1,Moderator,10,moderator,4
+PIDILITIND,2026,1,Jay Doshi,1,moderator,4
+PIDILITIND,2026,1,Sandeep Batra,8,management,4
+PIDILITIND,2026,1,Abneesh Roy,5,analyst,4
+PIDILITIND,2026,1,Sudhanshu Vats,23,management,4
+PIDILITIND,2026,1,Kavinder Singh,1,management,4
+PIDILITIND,2026,1,Latika Chopra,4,analyst,4
+PIDILITIND,2026,1,Tejash Shah,3,analyst,4
+PIDILITIND,2026,1,Naveen Trivedi,2,analyst,4
+PIDILITIND,2026,1,Amnish Aggarwal,3,analyst,4
+PIDILITIND,2026,1,Rahul Maheshwari,3,analyst,4
+PIIND,2023,3,Moderator,17,moderator,5
+PIIND,2023,3,Nishid Solanki,1,management,5
+PIIND,2023,3,Mayank Singhal,18,management,5
+PIIND,2023,3,Manikantan Viswanathan,6,management,5
+PIIND,2023,3,Abhijit Akella,4,analyst,5
+PIIND,2023,3,Rajnish Sarna,26,management,5
+PIIND,2023,3,Vivek Rajamani,4,analyst,5
+PIIND,2023,3,Aditya Jhawar,7,analyst,5
+PIIND,2023,3,Rohit Nagraj,4,analyst,5
+PIIND,2023,3,Atul Gupta,4,management,5
+PIIND,2023,3,Vishnu Kumar A.S,5,analyst,5
+PIIND,2023,3,Ankur Periwal,4,analyst,5
+PIIND,2023,3,Prashant Hegde,3,management,5
+PIIND,2023,3,Sumant Kumar,4,analyst,5
+PIIND,2023,3,S. Ramesh,6,analyst,5
+PIIND,2023,3,Rohan Gupta,5,analyst,5
+PIIND,2023,3,Noel Vaz,1,analyst,5
+PIIND,2023,3,Naushad Chaudhary,3,analyst,5
+PIIND,2023,3,Nitin Agarwal,2,analyst,5
+PIIND,2023,3,Dhruv Muchhal,3,analyst,5
+POWERGRID,2023,3,"Mr. K. Sreekant – Chairman and MD, Power Grid Corporation of India Ltd",23,management,4
+POWERGRID,2023,3,Moderator – IIFL Securities,22,moderator,4
+POWERGRID,2023,3,Ms. Lavina Quadros,1,analyst,4
+POWERGRID,2023,3,Mr. Mohit,7,analyst,4
+POWERGRID,2023,3,Mr. Nitin Jain,4,analyst,4
+POWERGRID,2023,3,Mr. Uneet – HSBC,9,analyst,4
+POWERGRID,2023,3,Mr. Anuj Suneja,3,analyst,4
+POWERGRID,2023,3,Mr. Anshuman,8,analyst,4
+POWERGRID,2023,3,"Mr. K. Sreekant - Chairman and MD, Power Grid Corporation of India Ltd",42,management,4
+POWERGRID,2023,3,Mr. Sumit Kishore,12,analyst,4
+POWERGRID,2023,3,Mr. Chinmay Kabra,6,analyst,4
+POWERGRID,2023,3,Mr. Sunil Kothari,4,analyst,4
+POWERGRID,2023,3,Ms. Swati Jhunjhunwala,1,analyst,4
+POWERGRID,2023,3,Mr. Anuj Upadhyay,7,analyst,4
+POWERGRID,2026,2,Moderator,21,moderator,7
+POWERGRID,2026,2,Mohit Kumar,1,moderator,7
+POWERGRID,2026,2,Satyaprakash Dash,1,management,7
+POWERGRID,2026,2,R. K. Tyagi,1,management,7
+POWERGRID,2026,2,R.K. Tyagi,41,management,7
+POWERGRID,2026,2,Mahesh Patil,10,analyst,7
+POWERGRID,2026,2,Puneet,8,analyst,7
+POWERGRID,2026,2,G. Ravisankar,17,management,7
+POWERGRID,2026,2,Ketan Jain,6,analyst,7
+POWERGRID,2026,2,Dhruv Muchhal,8,analyst,7
+POWERGRID,2026,2,Atul Tiwari,5,analyst,7
+POWERGRID,2026,2,Sumit Kishore,5,analyst,7
+POWERGRID,2026,2,Nikhil Nigania,5,analyst,7
+POWERGRID,2026,2,Apoorva Bahadur,4,analyst,7
+POWERGRID,2026,2,Bharani,2,analyst,7
+POWERGRID,2026,2,Anuj Upadhyay,1,analyst,7
+POWERGRID,2026,4,Moderator,7,moderator,9
+POWERGRID,2026,4,Shri Burra Vamsi Rama Mohan – Chairman and Managing Director,35,management,9
+POWERGRID,2026,4,Strategic Drivers Powering Transmission Investment Cycle,1,management,9
+POWERGRID,2026,4,Intercontinental Cross Border Links,1,management,9
+POWERGRID,2026,4,Upcoming HVDCs,1,management,9
+POWERGRID,2026,4,Financial Performance,1,management,9
+POWERGRID,2026,4,Consultancy,1,management,9
+POWERGRID,2026,4,Participant,7,analyst,9
+POWERGRID,2026,4,Shri Puneet – HSBC,5,analyst,9
+POWERGRID,2026,4,Shri Amit Bhinde – Axis Capital,5,analyst,9
+POWERGRID,2026,4,Shri Namit Arora – InGrowth Capital,1,analyst,9
+POWERGRID,2026,4,Shri Namit Arora – IndGrowth Capital,3,analyst,9
+POWERGRID,2026,4,Shri Archit Singhal - Bajaj Alternate Investment Management Limited,4,analyst,9
+POWERGRID,2026,4,Shri Subhadip Mitra - Nuvama Institutional Equities,5,analyst,9
+POWERGRID,2026,4,Shri Nikhil Nigania – Bernstein,3,analyst,9
+POWERGRID,2026,4,Shri Mohit Pandey – Citi Research,6,analyst,9
+POWERGRID,2026,4,Shri G Ravisankar – Director (Finance) & CFO,1,management,9
+POWERGRID,2026,4,Shri Shirom Kapur – Jefferies,3,analyst,9
+POWERGRID,2026,4,Shri G. Ravisankar – Director (Finance) & CFO,1,management,9
+POWERGRID,2026,4,Shri Dilip – ICICI Securities,4,analyst,9
+POWERGRID,2026,4,"Shri Sanjay Sharma – Executive Director (Corporate Planning), POWERGRID",1,management,9
+SBILIFE,2025,3,Moderator,15,moderator,3
+SBILIFE,2025,3,Amit Jhingran,2,management,3
+SBILIFE,2025,3,Avinash Singh,3,analyst,3
+SBILIFE,2025,3,Management,43,management,3
+SBILIFE,2025,3,Shreya Shivani,3,analyst,3
+SBILIFE,2025,3,Supratim Datta,5,analyst,3
+SBILIFE,2025,3,Prayesh Jain,7,analyst,3
+SBILIFE,2025,3,Managment,4,management,3
+SBILIFE,2025,3,Dipanjan Ghosh,3,analyst,3
+SBILIFE,2025,3,Sanketh Godha,7,analyst,3
+SBILIFE,2025,3,Rishi Jhunjhunwala,1,analyst,3
+SBILIFE,2025,3,Raghvesh,2,analyst,3
+SBILIFE,2025,3,Neeraj Toshniwal,5,analyst,3
+SBILIFE,2025,3,Gaurav Jain,1,analyst,3
+SBILIFE,2025,3,Mangement,1,management,3
+SBILIFE,2025,3,Madhukar Ladha,2,analyst,3
+SBIN,2026,2,"Mr. Pawan Kumar - General Manager (Performance, Planning and Review), State Bank",2,management,3
+SBIN,2026,2,"Mr. C.S. Setty – Chairman, State Bank of India",1,management,3
+SBIN,2026,2,"Mr. Ashok Ajmera – Chairman, Ajcon Global",2,analyst,3
+SBIN,2026,2,"Mr. C S Setty – Chairman, State Bank of India",57,management,3
+SBIN,2026,2,"Ms. Mahrukh Adajania – Executive Director (Equity Research), Nuvama",4,analyst,3
+SBIN,2026,2,"Ms. Saloni Narayan – Deputy Managing Director (Finance), State Bank of India",4,management,3
+SBIN,2026,2,"Mr. Ravi Ranjan – Deputy Managing Director (Global Markets), State Bank of India",1,management,3
+SBIN,2026,2,Mr. Jai Mundhra – ICICI Securities,6,analyst,3
+SBIN,2026,2,"Mr. Kameshwar Rao Kodavanti - CFO, State Bank of India",1,management,3
+SBIN,2026,2,Mr. Anand Dama - Emkay Global,5,analyst,3
+SBIN,2026,2,Mr. Sushil Choksey – Indus Equity Advisors,17,analyst,3
+SBIN,2026,2,"Mr. Pawan Kumar - General Manager (Performance, Planning and Review), State",6,management,3
+SBIN,2026,2,Mr. Kunal Shah - Citigroup,5,analyst,3
+SBIN,2026,2,"Ms. Saloni Narayan - Deputy Managing Director, Finance, State Bank of India",4,management,3
+SBIN,2026,2,Mr. Piran Engineer – CLSA,3,analyst,3
+SBIN,2026,2,"Ms. Saloni Narayan - Deputy Managing Director (Finance), State Bank of India",1,management,3
+SBIN,2026,2,Mr. Prakash Sharma – Jefferies,2,analyst,3
+SHRIRAMFIN,2026,2,Moderator,13,moderator,6
+SHRIRAMFIN,2026,2,Umesh G. Revankar,27,management,6
+SHRIRAMFIN,2026,2,Y.S. Chakravarti,1,management,6
+SHRIRAMFIN,2026,2,Parag Sharma,6,management,6
+SHRIRAMFIN,2026,2,S. Sunder,1,management,6
+SHRIRAMFIN,2026,2,Chintan,5,analyst,6
+SHRIRAMFIN,2026,2,Rajiv Mehta,3,analyst,6
+SHRIRAMFIN,2026,2,Raghav,5,analyst,6
+SHRIRAMFIN,2026,2,Renish,5,analyst,6
+SHRIRAMFIN,2026,2,Shubhranshu Mishra,4,analyst,6
+SHRIRAMFIN,2026,2,Shripal Doshi,5,analyst,6
+SHRIRAMFIN,2026,2,Kamal,3,analyst,6
+SHRIRAMFIN,2026,2,Shweta,4,analyst,6
+SHRIRAMFIN,2026,2,Prithviraj Patil,4,analyst,6
+SHRIRAMFIN,2026,2,S.Sunder,2,management,6
+SHRIRAMFIN,2026,2,Sonal Gandhi,1,analyst,6
+TATAPOWER,2023,4,Moderator,11,moderator,3
+TATAPOWER,2023,4,Praveer Sinha,33,management,3
+TATAPOWER,2023,4,Sumit Kishore,14,analyst,3
+TATAPOWER,2023,4,Sanjeev Churiwala,33,management,3
+TATAPOWER,2023,4,Puneet,6,analyst,3
+TATAPOWER,2023,4,Rajesh Majumdar,7,analyst,3
+TATAPOWER,2023,4,Bharanidhar Vijayakumar,6,analyst,3
+TATAPOWER,2023,4,Girish Achhipalia,20,analyst,3
+TATAPOWER,2023,4,Abhishek Maheshwari,6,analyst,3
+TATAPOWER,2023,4,Harshil Solanki,4,analyst,3
+TATASTEEL,2024,1,Operator,10,moderator,5
+TATASTEEL,2024,1,Samita Shah,16,management,5
+TATASTEEL,2024,1,T. V. Narendran,18,management,5
+TATASTEEL,2024,1,Koushik Chatterjee,22,management,5
+TATASTEEL,2024,1,"Sumangal Nevatia, Kotak Securities",2,analyst,5
+TATASTEEL,2024,1,"Pinakin Parekh, JP Morgan",2,analyst,5
+TATASTEEL,2024,1,"Amit Murarka, Axis Capital",3,analyst,5
+TATASTEEL,2024,1,"Indrajit Agarwal, CLSA",4,analyst,5
+TATASTEEL,2024,1,"Tarang Agarwal, OldBridge Capital",3,analyst,5
+TATASTEEL,2024,1,"Ritesh Shah, Investec",3,analyst,5
+TATASTEEL,2024,4,Operator,6,moderator,5
+TATASTEEL,2024,4,Samita Shah,14,management,5
+TATASTEEL,2024,4,T. V. Narendran,22,management,5
+TATASTEEL,2024,4,Koushik Chatterjee,31,management,5
+TATASTEEL,2024,4,"Satyadeep Jain, Ambit Capital",5,analyst,5
+TATASTEEL,2024,4,"Ashish Kejriwal, Nuvama",7,analyst,5
+TATASTEEL,2024,4,"Sumangal Nevatia, Kotak Securities",6,analyst,5
+TATASTEEL,2024,4,"Tarang Agrawal, OldBridge Capital",5,analyst,5
+TATASTEEL,2024,4,"Kirtan Mehta, BoB Capital",4,analyst,5
+TECHM,2023,1,Moderator,14,moderator,4
+TECHM,2023,1,CP Gurnani,1,management,4
+TECHM,2023,1,Rohit Anand,22,management,4
+TECHM,2023,1,Ravi Menon,4,analyst,4
+TECHM,2023,1,Gaurav Rateria,5,analyst,4
+TECHM,2023,1,Dipesh Mehta,1,analyst,4
+TECHM,2023,1,Sandip Agarwal,1,analyst,4
+TECHM,2023,1,Manish Vyas,4,management,4
+TECHM,2023,1,Jagdish Mitra,1,management,4
+TECHM,2023,1,Sandeep Shah,4,analyst,4
+TECHM,2023,1,Vivek Agarwal,4,management,4
+TECHM,2023,1,Ashwin Mehta,2,analyst,4
+TECHM,2023,1,Viraj,2,analyst,4
+TECHM,2023,1,Vibhor Singhal,2,analyst,4
+TECHM,2023,1,Girish Pai,1,analyst,4
+TITAN,2023,2,Moderator,16,moderator,3
+TITAN,2023,2,C. K. Venkataraman,12,management,3
+TITAN,2023,2,Abneesh Roy,4,analyst,3
+TITAN,2023,2,Ajoy Chawla,27,management,3
+TITAN,2023,2,Ashok Sonthalia,11,management,3
+TITAN,2023,2,Saumen Bhaumik,4,management,3
+TITAN,2023,2,Jaykumar Doshi,6,analyst,3
+TITAN,2023,2,Avi Mehta,5,analyst,3
+TITAN,2023,2,Shirish Pardeshi,5,analyst,3
+TITAN,2023,2,Suparna Mitra,2,management,3
+TITAN,2023,2,Percy Panthaki,4,analyst,3
+TITAN,2023,2,Siddhant Dand,9,analyst,3
+TITAN,2023,2,Manish Gupta,3,management,3
+TITAN,2023,2,Manish Poddar,3,analyst,3
+TITAN,2023,2,Ambuj Narayan,3,management,3
+TITAN,2023,2,Latika Chopra,5,analyst,3
+TITAN,2023,2,Vishal Gutka,3,analyst,3
+TITAN,2023,2,Anush Mokashi,1,analyst,3
+TITAN,2023,2,Anas Mokashi,1,analyst,3
+TITAN,2023,2,Management,1,management,3
+TITAN,2023,2,Vijay Gala,5,analyst,3
+TITAN,2023,2,Sheela Rathi,2,analyst,3
+TORNTPHARM,2025,4,Moderator,15,moderator,5
+TORNTPHARM,2025,4,Sudhir Menon,13,management,5
+TORNTPHARM,2025,4,Aman Mehta,15,management,5
+TORNTPHARM,2025,4,Sanjay Gupta,21,management,5
+TORNTPHARM,2025,4,Saion Mukherjee,6,analyst,5
+TORNTPHARM,2025,4,Damayanti Kerai,3,analyst,5
+TORNTPHARM,2025,4,Neha Manpuria,3,analyst,5
+TORNTPHARM,2025,4,Tushar Manudhane,3,analyst,5
+TORNTPHARM,2025,4,Bino,3,analyst,5
+TORNTPHARM,2025,4,Vivek Agarwal,5,analyst,5
+TORNTPHARM,2025,4,Dheeresh Pathak,6,analyst,5
+TORNTPHARM,2025,4,Shrikant,5,analyst,5
+TORNTPHARM,2025,4,Rahul Jeewani,3,analyst,5
+TORNTPHARM,2025,4,Charul Agrawal,2,analyst,5
+TORNTPHARM,2025,4,Shyam Srinivasan,6,analyst,5
+ULTRACEMCO,2024,3,Moderator,21,moderator,3
+ULTRACEMCO,2024,3,Atul Daga,102,management,3
+ULTRACEMCO,2024,3,Amit Murarka,7,analyst,3
+ULTRACEMCO,2024,3,K.C. Jhanwar,13,management,3
+ULTRACEMCO,2024,3,Navin Sahadeo,7,analyst,3
+ULTRACEMCO,2024,3,Ritesh Shah,23,analyst,3
+ULTRACEMCO,2024,3,Management,12,management,3
+ULTRACEMCO,2024,3,Rashi Chopra,10,analyst,3
+ULTRACEMCO,2024,3,Indrajit Agarwal,5,analyst,3
+ULTRACEMCO,2024,3,Ashish Jain,2,analyst,3
+ULTRACEMCO,2024,3,Prateek,9,analyst,3
+ULTRACEMCO,2024,3,Devesh Agarwal,4,analyst,3
+ULTRACEMCO,2024,3,Satyadeep Jain,3,analyst,3
+ULTRACEMCO,2024,3,Rajesh Kumar Ravi,11,analyst,3
+ULTRACEMCO,2024,3,Shravan Shah,4,analyst,3
+ULTRACEMCO,2024,3,Patanjali Srinivasan,7,analyst,3
+ULTRACEMCO,2024,3,Ashish G. Jain,7,analyst,3
+ULTRACEMCO,2024,3,Sumangal Nevatia,3,analyst,3
+ULTRACEMCO,2024,3,Vishal Periwal,3,analyst,3
+ULTRACEMCO,2024,3,Aman Agrawal,2,analyst,3
+ULTRACEMCO,2026,1,Moderator,14,moderator,3
+ULTRACEMCO,2026,1,Atul Daga,60,management,3
+ULTRACEMCO,2026,1,Rahul Gupta,5,analyst,3
+ULTRACEMCO,2026,1,Kailash Jhanwar,10,management,3
+ULTRACEMCO,2026,1,Raashi Chopra,11,analyst,3
+ULTRACEMCO,2026,1,Amit Murarka,4,analyst,3
+ULTRACEMCO,2026,1,Prateek Kumar,5,analyst,3
+ULTRACEMCO,2026,1,Pulkit Patni,3,analyst,3
+ULTRACEMCO,2026,1,Ashish Jain,6,analyst,3
+ULTRACEMCO,2026,1,Ritesh Shah,8,analyst,3
+ULTRACEMCO,2026,1,Navin Sahadeo,3,analyst,3
+ULTRACEMCO,2026,1,Satyadeep Jain,2,analyst,3
+ULTRACEMCO,2026,1,Chintan Shah,4,analyst,3
+ULTRACEMCO,2026,1,Shravan Shah,4,analyst,3
+UNITDSPR,2025,3,Moderator,14,moderator,5
+UNITDSPR,2025,3,Shweta Arora,1,management,5
+UNITDSPR,2025,3,Hina Nagarajan,36,management,5
+UNITDSPR,2025,3,Pradeep Jain,35,management,5
+UNITDSPR,2025,3,Abneesh Roy,9,analyst,5
+UNITDSPR,2025,3,Percy,5,analyst,5
+UNITDSPR,2025,3,Avi Mehta,6,analyst,5
+UNITDSPR,2025,3,Jay Doshi,2,analyst,5
+UNITDSPR,2025,3,Harit Kapoor,4,analyst,5
+UNITDSPR,2025,3,Krishnan Sambamoorthy,3,analyst,5
+UNITDSPR,2025,3,Arnab Mitra,3,analyst,5
+UNITDSPR,2025,3,Sanjay Manyal,3,analyst,5
+UNITDSPR,2025,3,Vishal,4,analyst,5
+UNITDSPR,2025,3,Senthil Manikandan,2,analyst,5
+UNITDSPR,2026,2,Moderator,12,moderator,7
+UNITDSPR,2026,2,Shweta Arora,2,management,7
+UNITDSPR,2026,2,Praveen Someshwar,26,management,7
+UNITDSPR,2026,2,Pradeep Jain,22,management,7
+UNITDSPR,2026,2,Abneesh Roy,5,analyst,7
+UNITDSPR,2026,2,Percy Panthaki,7,analyst,7
+UNITDSPR,2026,2,Avi Mehta,6,analyst,7
+UNITDSPR,2026,2,Jay Doshi,5,analyst,7
+UNITDSPR,2026,2,Harit Kapoor,4,analyst,7
+UNITDSPR,2026,2,Pankaj Murarka,6,analyst,7
+UNITDSPR,2026,2,Abhijeet Kundu,6,analyst,7
+VBL,2025,1,Moderator,14,moderator,5
+VBL,2025,1,Anoop Poojari,1,management,5
+VBL,2025,1,Ravi Jaipuria,32,management,5
+VBL,2025,1,Raj Gandhi,28,management,5
+VBL,2025,1,Aditya Soman,4,analyst,5
+VBL,2025,1,Gautam Trivedi,2,analyst,5
+VBL,2025,1,Abneesh Roy,5,analyst,5
+VBL,2025,1,Percy Panthaki,3,analyst,5
+VBL,2025,1,Devanshu Bansal,4,analyst,5
+VBL,2025,1,Nitesh Dutt,2,analyst,5
+VBL,2025,1,Sheela Rathi,2,analyst,5
+VBL,2025,1,Sanjaya Satapathy,2,analyst,5
+VBL,2025,1,Amit Purohit,2,analyst,5
+VBL,2025,1,Kaustubh Pawaskar,4,analyst,5
+VBL,2025,1,Onkar Ghugardare,10,analyst,5
+VBL,2025,1,Shravan Rajpurohit,2,analyst,5
+VBL,2025,3,Moderator,13,moderator,5
+VBL,2025,3,Anoop Poojari,1,management,5
+VBL,2025,3,Ravi Jaipuria,44,management,5
+VBL,2025,3,Raj Gandhi,2,management,5
+VBL,2025,3,Vivek Maheshwari,5,analyst,5
+VBL,2025,3,Aditya Soman,4,analyst,5
+VBL,2025,3,Percy Panthaki,5,analyst,5
+VBL,2025,3,Devanshu Bansal,12,analyst,5
+VBL,2025,3,Onkar Ghugardare,6,analyst,5
+VBL,2025,3,Latika Chopra,3,analyst,5
+VBL,2025,3,Amit Purohit,2,analyst,5
+VBL,2025,3,Nitesh Dutt,3,analyst,5
+VBL,2025,3,Ashish Agarwal,2,analyst,5
+VBL,2025,3,Ayush Sharma,2,analyst,5
+WIPRO,2025,2,Moderator,11,moderator,5
+WIPRO,2025,2,Dipak Bohra,2,management,5
+WIPRO,2025,2,Srini Pallia,19,management,5
+WIPRO,2025,2,Aparna Iyer,14,management,5
+WIPRO,2025,2,Abhishek Kumar,3,analyst,5
+WIPRO,2025,2,Nitin Padmanabhan,3,analyst,5
+WIPRO,2025,2,Sudheer Guntupalli,3,analyst,5
+WIPRO,2025,2,Gaurav Rateria,2,analyst,5
+WIPRO,2025,2,Sandeep Shah,6,analyst,5
+WIPRO,2025,2,Sumeet Jain,5,analyst,5
+WIPRO,2025,2,Ankur Rudra,3,analyst,5
+WIPRO,2025,2,Kawaljeet Saluja,5,analyst,5
+WIPRO,2026,3,Moderator,10,moderator,12
+WIPRO,2026,3,Abhishek Jain,2,management,12
+WIPRO,2026,3,Srini Pallia,10,management,12
+WIPRO,2026,3,Aparna Iyer,9,management,12
+WIPRO,2026,3,Nitin Padmanabhan,3,analyst,12
+WIPRO,2026,3,Saurabh Govil,1,management,12
+WIPRO,2026,3,Vibhor Singhal,4,analyst,12
+WIPRO,2026,3,Ravi Menon,4,analyst,12
+WIPRO,2026,3,Sandeep Shah,4,analyst,12
+WIPRO,2026,3,Kumar Rakesh,2,analyst,12
+WIPRO,2026,3,Rishi Jnunjhunwala,1,management,12
+WIPRO,2026,3,Rishi Jhunjhunwala,4,analyst,12
+WIPRO,2026,3,Kawaljeet Saluja,6,analyst,12
