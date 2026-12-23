@@ -9,11 +9,12 @@ from ecs.config import path
 from ecs.ingest.company_sites import quarter_of
 from ecs.ingest.transcripts import pdf_name
 from ecs.parse.dates import call_date
+from ecs.parse.parts import only_press
 from ecs.parse.pdf_to_text import extract_cached
 from ecs.parse.reconcile import corrections
 from ecs.parse.sections import TaggedTurn, tag_sections
 from ecs.parse.sentences import split_sentences
-from ecs.parse.speakers import Call, Turn, has_title, name_key, parse_call
+from ecs.parse.speakers import Call, Turn, has_title, name_key, parse_call, settle_spellings
 
 FOLDERS = {"nse": "transcripts", "company_site": "company_sites"}
 KEYS = ["symbol", "fiscal_year", "fiscal_quarter"]
@@ -73,9 +74,12 @@ def parse_file(pdf: Path) -> dict:
     except Exception as error:  # a damaged PDF must not stop the other 1,500
         return {"file": pdf.name, "status": "unreadable", "error": repr(error)[:200]}
     call = parse_call(doc.text)
+    row = describe(call, doc.n_pages, len(doc.ocr_pages))
+    if row["status"] == "ok" and only_press(" ".join(t.text for t in call.turns)):
+        row["status"] = "press_call"
     return {
         "file": pdf.name,
-        **describe(call, doc.n_pages, len(doc.ocr_pages)),
+        **row,
         "n_pages": doc.n_pages,
         "n_ocr_pages": len(doc.ocr_pages),
         "n_turns": len(call.turns),
@@ -110,6 +114,7 @@ def correct_roles(calls: pd.DataFrame) -> int:
             Turn(t.seq_no, t.speaker, role.get(name_key(t.speaker), t.role), t.text)
             for t in old.turns
         ]
+        settle_spellings(turns)
         row = describe(
             Call(turns, old.qa_start, old.listed, old.unread),
             calls.at[call_id, "n_pages"],
@@ -128,11 +133,13 @@ def off_results(filings: pd.DataFrame, released: pd.DataFrame) -> pd.Series:
 
 
 def best_filing(filings: pd.DataFrame) -> pd.DataFrame:
-    """One filing per company-quarter: a parsed one over any other, then the most turns."""
-    ranked = filings.assign(ok=filings.status == "ok").sort_values(
-        ["ok", "n_turns", "filed_at"], ascending=[False, False, True]
+    """One filing per company-quarter: a parsed one over any other, a press call last,
+    then the most turns."""
+    rank = filings.status.map({"ok": 0, "press_call": 2}).fillna(1)
+    ranked = filings.assign(rank=rank).sort_values(
+        ["rank", "n_turns", "filed_at"], ascending=[True, False, True]
     )
-    return ranked.drop_duplicates(KEYS).drop(columns="ok").sort_values(KEYS, ignore_index=True)
+    return ranked.drop_duplicates(KEYS).drop(columns="rank").sort_values(KEYS, ignore_index=True)
 
 
 def site_filings(filings: pd.DataFrame, site: pd.DataFrame) -> pd.DataFrame:

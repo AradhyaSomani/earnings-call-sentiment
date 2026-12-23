@@ -24,6 +24,10 @@ _BROKER = re.compile(
     r"|insurance|jefferies|morgan|goldman|clsa|macquarie|nomura|ubs|citi|hsbc|bernstein|nuvama)",
     re.I,
 )
+_HEADING = re.compile(
+    r"^[A-Z][\w&. ]{2,40} (?:media|press|analysts?) (?:meet|conference|call) for (?:the )?quarter",
+    re.I,
+)
 _REMARKS = re.compile(r"^((?:M[rs]+\. )?[A-Z]\w+)[’']s opening remarks:?$", re.I)
 _MEDIA_MEET = re.compile(r"\b(media|press) (meet|conference|call|interaction)", re.I)
 _ANALYST_MEET = re.compile(r"\banalysts?.? (meet|conference|call)", re.I)
@@ -38,7 +42,9 @@ def split_calls(text: str) -> tuple[str, list[str]]:
         if starts and i - starts[-1] < MIN_LINES:
             continue
         opening = " ".join(lines[i : i + 3])
-        if _GREETING.match(line) and _START.match(re.sub(r"\s+", " ", opening)):
+        if i and _HEADING.match(line):
+            starts.append(i)
+        elif _GREETING.match(line) and _START.match(re.sub(r"\s+", " ", opening)):
             alone = i and lines[i - 1].lower() in ("moderator:", "moderator")
             starts.append(i - 1 if alone else i)
     if starts and starts[0] > 0.15 * len(lines):  # the first call began without a greeting
@@ -57,6 +63,19 @@ def _for_press(call: str) -> bool:
     return len(_PRESS.findall(call)) > len(_BROKER.findall(call))
 
 
+def only_press(call: str) -> bool:
+    """Whether a parsed call, without its cover, is one where only journalists ask."""
+    if _MEDIA_MEET.search(" ".join(call.split()[:40])):
+        return _for_press(call)
+    press = len(_PRESS.findall(call))
+    return press >= 5 and press > 2 * len(_BROKER.findall(call))
+
+
+def _name_remarks(text: str) -> str:
+    """Turn a heading such as "Anindya's opening remarks" into a speaker label."""
+    return "\n".join(f"{m[1]}:" if (m := _REMARKS.match(ln)) else ln for ln in text.splitlines())
+
+
 def analyst_call(text: str) -> str:
     """The text without a press call. Two analyst calls are kept as they are, unless the second
     opens with the same words, in which case it is a copy."""
@@ -64,18 +83,17 @@ def analyst_call(text: str) -> str:
         return text
     cover, calls = split_calls(text)
     if len(calls) < 2:
-        return text
+        return _name_remarks(text)
     kept = [c for c in calls if not _for_press(c)]
     if len(kept) == len(calls):
         head = " ".join(kept[0].split()[:40])
         kept = [kept[0], *(c for c in kept[1:] if " ".join(c.split()[:40]) != head)]
         if len(kept) == len(calls):
-            return text
+            return _name_remarks(text)
     kept = kept or [max(calls, key=lambda c: len(_BROKER.findall(c)) - len(_PRESS.findall(c)))]
     body = []
     for line in "\n".join(kept).splitlines():
-        named = _REMARKS.match(line)
         if re.match(r"(analyst call on|ladies and gentlemen)\b", line, re.I) and _START.match(line):
             line = f"Moderator: {line}"
-        body.append(f"{named[1]}:" if named else line)
-    return "\n".join([cover, *body])
+        body.append(line)
+    return _name_remarks("\n".join([cover, *body]))

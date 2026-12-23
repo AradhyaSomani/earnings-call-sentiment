@@ -1,4 +1,4 @@
-from ecs.parse.parts import analyst_call
+from ecs.parse.parts import analyst_call, only_press
 
 FILLER = "\n".join(["Some answer about lending."] * 60)
 PRESS = f"""Moderator: Good evening, everyone and welcome to the media conference of X Bank.
@@ -26,3 +26,15 @@ def test_remarks_heading_becomes_a_speaker():
     kept = analyst_call(f"{PRESS}\n{remarks}\nModerator: A question from Vikram from Nomura.")
     assert "Moderator: Analyst call on July 22" in kept
     assert "\nMr. Rao:\n" in kept
+
+
+def test_media_heading_ends_the_analyst_call():
+    media = f"X Bank Media Meet for Quarter ended 30th June 2024\nModerator: Welcome.\n{FILLER}"
+    kept = analyst_call(f"{ANALYSTS}\n{media}")
+    assert "Nomura" in kept and "Media Meet" not in kept
+
+
+def test_filing_with_a_press_call_alone_is_recognised():
+    assert only_press("A warm welcome to the X media conference call. Asha from Reuters asks.")
+    assert only_press("Next is Asha from Reuters. " * 5 + "Vikram from Nomura.")
+    assert not only_press("Welcome to the earnings call. Asha from Reuters, Vikram from Nomura.")

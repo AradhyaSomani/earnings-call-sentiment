@@ -344,7 +344,7 @@ def parse_call(text: str) -> Call:
             turn.role = roles[name] = role
         elif qa_start is not None:
             turn.role = roles.setdefault(name, _role_in_qa(turns, i, name))
-    _settle_spellings(turns)
+    settle_spellings(turns)
     names = {name_key(t.speaker) for t in turns}
     return Call(
         turns, qa_start, frozenset(n for n in names if f" {n} " in listed), len(cover.split())
@@ -437,7 +437,7 @@ def _role_in_qa(turns: list[Turn], i: int, name: str) -> str:
     return "management"
 
 
-def _settle_spellings(turns: list[Turn]) -> None:
+def settle_spellings(turns: list[Turn]) -> None:
     """Give 'Avneesh Roy' and 'Abneesh Roy' one role: analyst if a moderator announces a question
     from either, otherwise the role of the spelling heard more often."""
     count = Counter(name_key(t.speaker) for t in turns)
