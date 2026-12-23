@@ -38,7 +38,7 @@ def page_links(body: bytes, page: str) -> dict[str, tuple[int, int] | None]:
         if ".pdf" in a["href"].lower()
     ]
     candidates = [(link, label) for link, label in candidates if _TRANSCRIPT.search(link + label)]
-    for m in _PDF.finditer(html.unescape(text).replace("\\/", "/")):
+    for m in _PDF.finditer(re.sub(r"\\+([/\"])", r"\1", html.unescape(text))):
         if "/" in m[1] and _TRANSCRIPT.search(m[1]):  # a bare file name is not an address
             candidates.append((m[1], m[2]))
     found: dict[str, tuple[int, int] | None] = {}
@@ -104,6 +104,8 @@ def main() -> None:
                 if body := reader.get(url, b""):
                     links |= page_links(body, url)
         for url, when in sorted(links.items(), key=lambda link: link[1] is None):
+            if letters.empty:
+                break
             # A named quarter that isn't wanted needs no download; an unnamed one does.
             if when and when not in quarters:
                 continue
