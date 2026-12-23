@@ -26,7 +26,11 @@ score:
 	python -m ecs.score.evasive
 	python -m ecs.score.features
 	python -m ecs.score.validate
+events:
+	python -m ecs.events.panel
+	python -m ecs.events.results
+	python -m ecs.events.report
 # These stages are built in later phases and fail loudly until then.
-events backtest app:
+backtest app:
 	@echo "'$@' is not built yet" && exit 1
 all: data score events backtest
