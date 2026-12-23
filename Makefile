@@ -20,6 +20,13 @@ data:
 	python -m ecs.ingest.fundamentals
 	python -m ecs.ingest.call_times
 # These stages are built in later phases and fail loudly until then.
-score events backtest app:
+score:
+	python -m ecs.score.run lm_dictionary
+	python -m ecs.score.run finbert
+	python -m ecs.score.run llm
+	python -m ecs.score.evasive
+	python -m ecs.score.features
+	python -m ecs.score.validate
+events backtest app:
 	@echo "'$@' is not built yet" && exit 1
 all: data score events backtest
