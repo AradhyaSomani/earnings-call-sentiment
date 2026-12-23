@@ -1,6 +1,6 @@
 .PHONY: install test lint data score events backtest app all
 install:
-	pip install -e ".[dev]"
+	pip install -e ".[dev,study]"
 test:
 	pytest -q
 lint:
