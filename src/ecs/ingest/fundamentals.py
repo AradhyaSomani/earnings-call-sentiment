@@ -90,7 +90,7 @@ def read_xbrl(body: bytes) -> dict[str, float | None]:
     facts = {
         name: float(value)
         for name, value in re.findall(
-            r'<[\w-]+:(\w+)\b[^>]*contextRef="OneD"[^>]*>\s*(-?[\d.]+)\s*</', text
+            r'<[\w-]+:(\w+)\b[^>]*contextRef="OneD"[^>]*>\s*(-?\d+(?:\.\d+)?)\s*</', text
         )
     }
 
@@ -149,6 +149,11 @@ def main() -> None:
     figures = [read_xbrl(fetcher.get(u, starts_with=b"<") or b"") for u in filings.url]
     results = pd.concat([filings, pd.DataFrame(figures)], axis=1)
     table = year_on_year(results).merge(wanted, on=KEYS)
+    # The announcement that carried the results came before the figures file.
+    released = pd.read_parquet(path("interim") / "results_released.parquet")
+    table = table.merge(released, on=KEYS, how="left")
+    table["announced_at"] = table[["announced_at", "released_at"]].min(axis=1)
+    table = table.drop(columns="released_at")
     table.to_parquet(path("processed") / "fundamentals.parquet", index=False)
     print(f"{len(table)} of {len(wanted)} company-quarters have a result")
     print(f"{table.revenue_yoy.notna().sum()} with revenue growth, ", end="")
