@@ -32,13 +32,16 @@ word list was chosen as the main model before FY26 was opened.
 
 ## The demo
 
+**Live:** https://earnings-call-sentiment-analyzer.streamlit.app (three pages, without transcript text).
+To run the full version:
+
 ```bash
 make app       # four pages: the finding, a company over time, one transcript, score a new PDF
 ```
 
 It reads the saved tables, so it needs `data/processed`. `demo/` holds a small copy for hosting
-online, without transcript text or the upload page (`streamlit run demo/streamlit_app.py`). The API serves the same data from
-PostgreSQL, with its documentation at http://127.0.0.1:8000/docs:
+online, without transcript text or the upload page (`streamlit run demo/streamlit_app.py`). The API
+serves the same data from PostgreSQL, with its documentation at http://127.0.0.1:8000/docs:
 
 ```bash
 createdb ecs
