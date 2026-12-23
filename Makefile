@@ -29,8 +29,13 @@ score:
 events:
 	python -m ecs.events.panel
 	python -m ecs.events.results
+	python -m ecs.events.out_of_sample
 	python -m ecs.events.report
-# These stages are built in later phases and fail loudly until then.
-backtest app:
+backtest:
+	python -m ecs.backtest.run
+	python -m ecs.backtest.optimiser
+	python -m ecs.backtest.report
+# This stage is built in a later phase and fails loudly until then.
+app:
 	@echo "'$@' is not built yet" && exit 1
 all: data score events backtest
