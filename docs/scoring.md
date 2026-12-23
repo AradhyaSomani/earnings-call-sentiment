@@ -41,5 +41,4 @@ On FY23 to FY25 calls, net tone is higher where profit grew than where it fell.
 
 Call-level tone has a correlation of 0.71 between the dictionary and FinBERT, 0.67 between FinBERT
 and Qwen3-4B, and 0.59 between the dictionary and Qwen3-4B: related, but not the same. GAIL and
-Gland Pharma are among the ten most negative for all three, in quarters when their margins fell.
-Tone is much lower in Q&A than in prepared remarks for every model.
+Gland Pharma are among the ten most negative for all three. Tone is much lower in Q&A than in prepared remarks for every model.
