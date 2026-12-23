@@ -3,7 +3,14 @@ import pandas as pd
 import pytest
 
 from ecs.events.regress import CONTROLS
-from ecs.events.results import at_placebo, family, fifths, main_table, variants
+from ecs.events.results import (
+    at_placebo,
+    family,
+    fifths,
+    main_table,
+    qa_against_prepared,
+    variants,
+)
 
 
 @pytest.fixture
@@ -21,7 +28,12 @@ def events():
     for name in ("car_0_1", "car_2_20"):
         for suffix in ("", "_placebo", "_adjusted"):
             rows[name + suffix] = rng.normal(0, 0.03, n)
-    return rows.assign(reason=None, lender=rows.symbol.isin(["C1", "C2"]), call_time_known=True)
+    return rows.assign(
+        reason=None,
+        lender=rows.symbol.isin(["C1", "C2"]),
+        call_time_known=True,
+        results_traded=True,
+    )
 
 
 @pytest.fixture
@@ -63,7 +75,21 @@ def test_fifths_start_from_the_first_day(events, signals):
         [(c, d, 0.01) for c in events.call_id for d in range(-5, 3)],
         columns=["call_id", "rel_day", "ar"],
     )
-    table = fifths(events, signals, paths)
+    table = fifths(events, signals, paths, "net_tone")
     assert table.groupby(["scorer", "fifth"]).size().eq(8).all()
     assert table[table.rel_day == 2]["mean"].tolist() == pytest.approx([0.08] * 10)
     assert table[table.rel_day == 0]["size"].tolist() == [80] * 10
+
+
+def test_sections_are_compared_in_one_model(events, signals):
+    own = signals[signals.scorer == "finbert"]
+    sections = [
+        own.assign(section="qa", net_tone=own.net_tone),
+        own.assign(section="prepared", net_tone=own.qa_gap),
+        own.assign(section="all", net_tone=0),
+    ]
+    tone = events.call_id.map(own.set_index("call_id").net_tone)
+    moved = events.assign(car_0_1=events.car_0_1 + 0.02 * tone)
+    row = qa_against_prepared(moved, pd.concat(sections)).iloc[0]
+    assert row.qa_bps == pytest.approx(200, abs=50)
+    assert row.p_equal < 0.01

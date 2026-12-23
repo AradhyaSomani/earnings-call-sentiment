@@ -71,6 +71,9 @@ def variants(events: pd.DataFrame) -> dict[str, pd.DataFrame]:
         "without the 10 largest": events[~events.symbol.isin(largest)],
         "without lenders": events[~events.lender],
         "call time known": events[events.call_time_known],
+        # Not pre-registered: is it the call, or the results released just before it?
+        "results traded before": events[events.results_traded.fillna(False).astype(bool)],
+        "results out since last close": events[~events.results_traded.fillna(True).astype(bool)],
     }
 
 
@@ -83,7 +86,7 @@ def robustness(events: pd.DataFrame, signals: pd.DataFrame) -> pd.DataFrame:
             whole = joined(events, signals, scorer)
             sector = effect(fit(whole, window, [signal], industry=True), signal)
             rows.append({**name, "check": "industry effects", **sector})
-            rows.append({**name, "check": "fama-macbeth", **fama_macbeth(whole, window, signal)})
+            rows.append({**name, "check": "Fama-MacBeth", **fama_macbeth(whole, window, signal)})
             rows.append({**name, "check": "1,000 shuffles", "p": shuffled(whole, window, signal)})
             for check, sample in samples.items():
                 panel = joined(sample, signals, scorer)
@@ -137,19 +140,21 @@ def qa_against_prepared(events: pd.DataFrame, features: pd.DataFrame) -> pd.Data
     return pd.DataFrame(rows)
 
 
-def fifths(events: pd.DataFrame, signals: pd.DataFrame, paths: pd.DataFrame) -> pd.DataFrame:
-    """Average cumulative abnormal return from day -5 for each fifth of net tone in its quarter,
+def fifths(
+    events: pd.DataFrame, signals: pd.DataFrame, paths: pd.DataFrame, signal: str
+) -> pd.DataFrame:
+    """Average cumulative abnormal return from day -5 for each fifth of a signal in its quarter,
     with standard errors across calls."""
     out = []
     for scorer in sorted(signals.scorer.unique()):
-        panel = joined(events, signals, scorer)
-        tone = panel.groupby(["fiscal_year", "fiscal_quarter"]).net_tone
+        panel = joined(events, signals, scorer).dropna(subset=signal)
+        tone = panel.groupby(["fiscal_year", "fiscal_quarter"])[signal]
         fifth = ((tone.rank(method="first") - 1) * 5 // tone.transform("size")).astype(int) + 1
         days = paths.merge(pd.DataFrame({"call_id": panel.call_id, "fifth": fifth}), on="call_id")
         days = days.sort_values(["call_id", "rel_day"])
         days["car"] = days.ar.fillna(0).groupby(days.call_id).cumsum()
         by_day = days.groupby(["fifth", "rel_day"]).car.agg(["mean", "sem", "size"])
-        out.append(by_day.reset_index().assign(scorer=scorer))
+        out.append(by_day.reset_index().assign(scorer=scorer, signal=signal))
     return pd.concat(out, ignore_index=True)
 
 
@@ -167,7 +172,9 @@ def main() -> None:
         "robustness": robustness(events, signals),
         "splits": splits(events, signals),
         "qa_against_prepared": qa_against_prepared(events, features),
-        "fifths": fifths(events, signals, paths),
+        "fifths": pd.concat(
+            fifths(events, signals, paths, s) for s in ("net_tone", "tone_change_qoq")
+        ),
     }
     target = folder / "results"
     target.mkdir(exist_ok=True)

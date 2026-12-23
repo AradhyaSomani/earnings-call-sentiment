@@ -13,7 +13,7 @@ import pandas as pd
 from ecs.config import ROOT, path, settings
 from ecs.events.dates import KEYS, add_day0, overlaps, shares_today
 from ecs.events.returns import return_table, study, without
-from ecs.ingest.calendar import TradingCalendar
+from ecs.ingest.calendar import CLOSE, TradingCalendar
 
 PLACEBO_SHIFT = -30
 
@@ -77,6 +77,17 @@ def value_before(events: pd.DataFrame, prices: pd.DataFrame, shares: pd.DataFram
     return pd.Series((value.close * value.shares_today).to_numpy(), events.index)
 
 
+def results_traded(events: pd.DataFrame, results: pd.DataFrame, days: pd.DatetimeIndex):
+    """Whether the results reached the exchange before the last close before day 0, so that the
+    market had already priced them. Missing when the release time is unknown."""
+    close = days[days.get_indexer(events.day0) - 1] + pd.Timedelta(
+        hours=CLOSE.hour, minutes=CLOSE.minute
+    )
+    at = events[KEYS].merge(results[[*KEYS, "announced_at"]], on=KEYS, how="left").announced_at
+    known = (at <= close).astype("boolean").mask(at.isna())
+    return pd.Series(known.array, events.index)
+
+
 def main() -> None:
     sample, years = sample_years("--holdout" in sys.argv)
     benchmark = settings()["market"]["benchmark"]
@@ -116,6 +127,7 @@ def main() -> None:
     table = table.merge(results[[*KEYS, "revenue_yoy", "profit_yoy"]], on=KEYS, how="left")
     value = value_before(table, prices, results[[*KEYS, "shares_today"]])
     table["log_market_cap"] = np.log(value)
+    table["results_traded"] = results_traded(table, results, calendar.days)
     companies = pd.read_csv(ROOT / "config" / "companies.csv")
     table["industry"] = table.symbol.map(companies.set_index("symbol").industry)
     table["lender"] = table.symbol.isin(settings()["lenders"])

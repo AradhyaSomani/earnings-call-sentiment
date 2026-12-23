@@ -3,6 +3,7 @@ import pandas as pd
 import pytest
 
 from ecs.events.dates import add_day0, overlaps, share_factor, shares_today
+from ecs.events.panel import results_traded
 from ecs.events.returns import return_table, study, without
 from ecs.ingest.calendar import TradingCalendar
 
@@ -118,3 +119,11 @@ def test_a_slipped_share_count_takes_the_quarter_before():
     )
     none = pd.DataFrame(columns=["symbol", "ex_date", "subject", "kind"])
     assert shares_today(results, none).tolist() == [10, 10, 11, 11]
+
+
+def test_results_out_after_the_last_close_have_not_traded():
+    keys = {"symbol": list("ABC"), "fiscal_year": 2024, "fiscal_quarter": 4}
+    events = pd.DataFrame({**keys, "day0": pd.Timestamp("2024-04-26")})
+    out = pd.to_datetime(["2024-04-25 13:00", "2024-04-25 17:00", None])
+    traded = results_traded(events, pd.DataFrame({**keys, "announced_at": out}), WEEKDAYS.days)
+    assert traded[:2].tolist() == [True, False] and pd.isna(traded[2])

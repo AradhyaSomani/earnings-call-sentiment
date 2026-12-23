@@ -23,7 +23,8 @@ def design(panel: pd.DataFrame, signals: list[str], industry: bool = False) -> p
     x["lender"] = lender
     for name in GROWTH:
         x[f"{name}_lender"] = x[name] * lender
-    effects = [panel.fiscal_year.astype(int) * 10 + panel.fiscal_quarter.astype(int)]
+    quarter = panel.fiscal_year.astype(int) * 10 + panel.fiscal_quarter.astype(int)
+    effects = [quarter.rename("quarter")]
     if industry:
         effects.append(panel.industry)
     for effect in effects:
