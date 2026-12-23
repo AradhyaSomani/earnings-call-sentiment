@@ -107,7 +107,11 @@ def main() -> None:
     cars = ["car_0_1", "car_2_20"]
     table = events.merge(found, on="call_id")
     table = table.merge(adjusted[["call_id", *cars]], on="call_id", suffixes=("", "_adjusted"))
-    table = table.merge(placebo[["call_id", *cars]], on="call_id", suffixes=("", "_placebo"))
+    table = table.merge(
+        placebo[["call_id", *cars, "ret_before", "vol_before"]],
+        on="call_id",
+        suffixes=("", "_placebo"),
+    )
     table["reason"] = table.reason.where(~crowded.to_numpy(), "another_quarter_in_window")
     table = table.merge(results[[*KEYS, "revenue_yoy", "profit_yoy"]], on=KEYS, how="left")
     value = value_before(table, prices, results[[*KEYS, "shares_today"]])
